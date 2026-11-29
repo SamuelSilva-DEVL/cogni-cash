@@ -31,6 +31,7 @@ export type SnapshotAvgAggregateOutputType = {
   year: number | null
   totalVariableExpenses: runtime.Decimal | null
   totalFixedExpenses: runtime.Decimal | null
+  totalSubscriptions: runtime.Decimal | null
   totalIncomes: runtime.Decimal | null
 }
 
@@ -39,6 +40,7 @@ export type SnapshotSumAggregateOutputType = {
   year: number | null
   totalVariableExpenses: runtime.Decimal | null
   totalFixedExpenses: runtime.Decimal | null
+  totalSubscriptions: runtime.Decimal | null
   totalIncomes: runtime.Decimal | null
 }
 
@@ -48,6 +50,7 @@ export type SnapshotMinAggregateOutputType = {
   year: number | null
   totalVariableExpenses: runtime.Decimal | null
   totalFixedExpenses: runtime.Decimal | null
+  totalSubscriptions: runtime.Decimal | null
   totalIncomes: runtime.Decimal | null
   accountMemberId: string | null
   createdAt: Date | null
@@ -60,6 +63,7 @@ export type SnapshotMaxAggregateOutputType = {
   year: number | null
   totalVariableExpenses: runtime.Decimal | null
   totalFixedExpenses: runtime.Decimal | null
+  totalSubscriptions: runtime.Decimal | null
   totalIncomes: runtime.Decimal | null
   accountMemberId: string | null
   createdAt: Date | null
@@ -72,6 +76,7 @@ export type SnapshotCountAggregateOutputType = {
   year: number
   totalVariableExpenses: number
   totalFixedExpenses: number
+  totalSubscriptions: number
   totalIncomes: number
   accountMemberId: number
   createdAt: number
@@ -85,6 +90,7 @@ export type SnapshotAvgAggregateInputType = {
   year?: true
   totalVariableExpenses?: true
   totalFixedExpenses?: true
+  totalSubscriptions?: true
   totalIncomes?: true
 }
 
@@ -93,6 +99,7 @@ export type SnapshotSumAggregateInputType = {
   year?: true
   totalVariableExpenses?: true
   totalFixedExpenses?: true
+  totalSubscriptions?: true
   totalIncomes?: true
 }
 
@@ -102,6 +109,7 @@ export type SnapshotMinAggregateInputType = {
   year?: true
   totalVariableExpenses?: true
   totalFixedExpenses?: true
+  totalSubscriptions?: true
   totalIncomes?: true
   accountMemberId?: true
   createdAt?: true
@@ -114,6 +122,7 @@ export type SnapshotMaxAggregateInputType = {
   year?: true
   totalVariableExpenses?: true
   totalFixedExpenses?: true
+  totalSubscriptions?: true
   totalIncomes?: true
   accountMemberId?: true
   createdAt?: true
@@ -126,6 +135,7 @@ export type SnapshotCountAggregateInputType = {
   year?: true
   totalVariableExpenses?: true
   totalFixedExpenses?: true
+  totalSubscriptions?: true
   totalIncomes?: true
   accountMemberId?: true
   createdAt?: true
@@ -225,6 +235,7 @@ export type SnapshotGroupByOutputType = {
   year: number
   totalVariableExpenses: runtime.Decimal
   totalFixedExpenses: runtime.Decimal
+  totalSubscriptions: runtime.Decimal
   totalIncomes: runtime.Decimal
   accountMemberId: string
   createdAt: Date
@@ -260,6 +271,7 @@ export type SnapshotWhereInput = {
   year?: Prisma.IntFilter<"Snapshot"> | number
   totalVariableExpenses?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   accountMemberId?: Prisma.StringFilter<"Snapshot"> | string
   createdAt?: Prisma.DateTimeFilter<"Snapshot"> | Date | string
@@ -273,6 +285,7 @@ export type SnapshotOrderByWithRelationInput = {
   year?: Prisma.SortOrder
   totalVariableExpenses?: Prisma.SortOrder
   totalFixedExpenses?: Prisma.SortOrder
+  totalSubscriptions?: Prisma.SortOrder
   totalIncomes?: Prisma.SortOrder
   accountMemberId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -290,6 +303,7 @@ export type SnapshotWhereUniqueInput = Prisma.AtLeast<{
   year?: Prisma.IntFilter<"Snapshot"> | number
   totalVariableExpenses?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"Snapshot"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Snapshot"> | Date | string
@@ -302,6 +316,7 @@ export type SnapshotOrderByWithAggregationInput = {
   year?: Prisma.SortOrder
   totalVariableExpenses?: Prisma.SortOrder
   totalFixedExpenses?: Prisma.SortOrder
+  totalSubscriptions?: Prisma.SortOrder
   totalIncomes?: Prisma.SortOrder
   accountMemberId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -322,6 +337,7 @@ export type SnapshotScalarWhereWithAggregatesInput = {
   year?: Prisma.IntWithAggregatesFilter<"Snapshot"> | number
   totalVariableExpenses?: Prisma.DecimalWithAggregatesFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalWithAggregatesFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalWithAggregatesFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalWithAggregatesFilter<"Snapshot"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   accountMemberId?: Prisma.StringWithAggregatesFilter<"Snapshot"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Snapshot"> | Date | string
@@ -334,6 +350,7 @@ export type SnapshotCreateInput = {
   year: number
   totalVariableExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -346,6 +363,7 @@ export type SnapshotUncheckedCreateInput = {
   year: number
   totalVariableExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes: runtime.Decimal | runtime.DecimalJsLike | number | string
   accountMemberId: string
   createdAt?: Date | string
@@ -358,6 +376,7 @@ export type SnapshotUpdateInput = {
   year?: Prisma.IntFieldUpdateOperationsInput | number
   totalVariableExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -370,6 +389,7 @@ export type SnapshotUncheckedUpdateInput = {
   year?: Prisma.IntFieldUpdateOperationsInput | number
   totalVariableExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accountMemberId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -382,6 +402,7 @@ export type SnapshotCreateManyInput = {
   year: number
   totalVariableExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes: runtime.Decimal | runtime.DecimalJsLike | number | string
   accountMemberId: string
   createdAt?: Date | string
@@ -394,6 +415,7 @@ export type SnapshotUpdateManyMutationInput = {
   year?: Prisma.IntFieldUpdateOperationsInput | number
   totalVariableExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -405,6 +427,7 @@ export type SnapshotUncheckedUpdateManyInput = {
   year?: Prisma.IntFieldUpdateOperationsInput | number
   totalVariableExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   accountMemberId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -422,6 +445,7 @@ export type SnapshotCountOrderByAggregateInput = {
   year?: Prisma.SortOrder
   totalVariableExpenses?: Prisma.SortOrder
   totalFixedExpenses?: Prisma.SortOrder
+  totalSubscriptions?: Prisma.SortOrder
   totalIncomes?: Prisma.SortOrder
   accountMemberId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -433,6 +457,7 @@ export type SnapshotAvgOrderByAggregateInput = {
   year?: Prisma.SortOrder
   totalVariableExpenses?: Prisma.SortOrder
   totalFixedExpenses?: Prisma.SortOrder
+  totalSubscriptions?: Prisma.SortOrder
   totalIncomes?: Prisma.SortOrder
 }
 
@@ -442,6 +467,7 @@ export type SnapshotMaxOrderByAggregateInput = {
   year?: Prisma.SortOrder
   totalVariableExpenses?: Prisma.SortOrder
   totalFixedExpenses?: Prisma.SortOrder
+  totalSubscriptions?: Prisma.SortOrder
   totalIncomes?: Prisma.SortOrder
   accountMemberId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -454,6 +480,7 @@ export type SnapshotMinOrderByAggregateInput = {
   year?: Prisma.SortOrder
   totalVariableExpenses?: Prisma.SortOrder
   totalFixedExpenses?: Prisma.SortOrder
+  totalSubscriptions?: Prisma.SortOrder
   totalIncomes?: Prisma.SortOrder
   accountMemberId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -465,6 +492,7 @@ export type SnapshotSumOrderByAggregateInput = {
   year?: Prisma.SortOrder
   totalVariableExpenses?: Prisma.SortOrder
   totalFixedExpenses?: Prisma.SortOrder
+  totalSubscriptions?: Prisma.SortOrder
   totalIncomes?: Prisma.SortOrder
 }
 
@@ -506,6 +534,7 @@ export type SnapshotCreateWithoutAccountMemberInput = {
   year: number
   totalVariableExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -517,6 +546,7 @@ export type SnapshotUncheckedCreateWithoutAccountMemberInput = {
   year: number
   totalVariableExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses: runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -544,6 +574,7 @@ export type SnapshotUpdateWithoutAccountMemberInput = {
   year?: Prisma.IntFieldUpdateOperationsInput | number
   totalVariableExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -555,6 +586,7 @@ export type SnapshotUncheckedUpdateWithoutAccountMemberInput = {
   year?: Prisma.IntFieldUpdateOperationsInput | number
   totalVariableExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalFixedExpenses?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  totalSubscriptions?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalIncomes?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -568,6 +600,7 @@ export type SnapshotSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   year?: boolean
   totalVariableExpenses?: boolean
   totalFixedExpenses?: boolean
+  totalSubscriptions?: boolean
   totalIncomes?: boolean
   accountMemberId?: boolean
   createdAt?: boolean
@@ -581,6 +614,7 @@ export type SnapshotSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   year?: boolean
   totalVariableExpenses?: boolean
   totalFixedExpenses?: boolean
+  totalSubscriptions?: boolean
   totalIncomes?: boolean
   accountMemberId?: boolean
   createdAt?: boolean
@@ -594,6 +628,7 @@ export type SnapshotSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   year?: boolean
   totalVariableExpenses?: boolean
   totalFixedExpenses?: boolean
+  totalSubscriptions?: boolean
   totalIncomes?: boolean
   accountMemberId?: boolean
   createdAt?: boolean
@@ -607,13 +642,14 @@ export type SnapshotSelectScalar = {
   year?: boolean
   totalVariableExpenses?: boolean
   totalFixedExpenses?: boolean
+  totalSubscriptions?: boolean
   totalIncomes?: boolean
   accountMemberId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SnapshotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "month" | "year" | "totalVariableExpenses" | "totalFixedExpenses" | "totalIncomes" | "accountMemberId" | "createdAt" | "updatedAt", ExtArgs["result"]["snapshot"]>
+export type SnapshotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "month" | "year" | "totalVariableExpenses" | "totalFixedExpenses" | "totalSubscriptions" | "totalIncomes" | "accountMemberId" | "createdAt" | "updatedAt", ExtArgs["result"]["snapshot"]>
 export type SnapshotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   accountMember?: boolean | Prisma.AccountMemberDefaultArgs<ExtArgs>
 }
@@ -635,6 +671,7 @@ export type $SnapshotPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     year: number
     totalVariableExpenses: runtime.Decimal
     totalFixedExpenses: runtime.Decimal
+    totalSubscriptions: runtime.Decimal
     totalIncomes: runtime.Decimal
     accountMemberId: string
     createdAt: Date
@@ -1068,6 +1105,7 @@ export interface SnapshotFieldRefs {
   readonly year: Prisma.FieldRef<"Snapshot", 'Int'>
   readonly totalVariableExpenses: Prisma.FieldRef<"Snapshot", 'Decimal'>
   readonly totalFixedExpenses: Prisma.FieldRef<"Snapshot", 'Decimal'>
+  readonly totalSubscriptions: Prisma.FieldRef<"Snapshot", 'Decimal'>
   readonly totalIncomes: Prisma.FieldRef<"Snapshot", 'Decimal'>
   readonly accountMemberId: Prisma.FieldRef<"Snapshot", 'String'>
   readonly createdAt: Prisma.FieldRef<"Snapshot", 'DateTime'>

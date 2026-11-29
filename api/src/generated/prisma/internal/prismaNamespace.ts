@@ -1322,6 +1322,7 @@ export const SnapshotScalarFieldEnum = {
   year: 'year',
   totalVariableExpenses: 'totalVariableExpenses',
   totalFixedExpenses: 'totalFixedExpenses',
+  totalSubscriptions: 'totalSubscriptions',
   totalIncomes: 'totalIncomes',
   accountMemberId: 'accountMemberId',
   createdAt: 'createdAt',

@@ -28,7 +28,8 @@ export type AccountMemberRole = (typeof AccountMemberRole)[keyof typeof AccountM
 
 export const transactionType = {
   EXPENSE: 'EXPENSE',
-  INCOME: 'INCOME'
+  INCOME: 'INCOME',
+  SUBSCRIPTION: 'SUBSCRIPTION'
 } as const
 
 export type transactionType = (typeof transactionType)[keyof typeof transactionType]

@@ -103,6 +103,52 @@ describe("Create Transaction (e2e)", () => {
     })
   })
 
+  test("[POST] /transactions keeps subscriptions out of expenses", async () => {
+    const setup = await createTitularWithWhitelabel(prisma, {
+      email: `sub-${Date.now()}@example.com`,
+    })
+
+    const accessToken = signAccessToken(jwt, setup)
+
+    const subscriptionResponse = await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Netflix",
+        amount: 55.9,
+        date: "2026-09-29T12:00:00.000Z",
+        type: "SUBSCRIPTION",
+      })
+
+    expect(subscriptionResponse.statusCode).toBe(201)
+    expect(subscriptionResponse.body).toMatchObject({
+      description: "Netflix",
+      type: "SUBSCRIPTION",
+      expenseKind: null,
+      recurrence: null,
+      categoryName: "Assinatura",
+    })
+
+    const expenses = await request(app.getHttpServer())
+      .get("/transactions")
+      .query({ type: "EXPENSE" })
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(expenses.statusCode).toBe(200)
+    expect(expenses.body.transactions).toEqual([])
+
+    const subscriptions = await request(app.getHttpServer())
+      .get("/transactions")
+      .query({ type: "SUBSCRIPTION" })
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(subscriptions.statusCode).toBe(200)
+    expect(subscriptions.body.transactions[0]).toMatchObject({
+      description: "Netflix",
+      type: "SUBSCRIPTION",
+    })
+  })
+
   afterAll(async () => {
     await app.close()
   })

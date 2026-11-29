@@ -27,7 +27,7 @@ const createTransactionBodySchema = z.object({
   description: z.string().min(1, "Descrição é obrigatória"),
   amount: z.number().positive("Valor deve ser positivo"),
   date: z.string().datetime("Data deve estar no formato ISO 8601"),
-  type: z.enum(["INCOME", "EXPENSE"]),
+  type: z.enum(["INCOME", "EXPENSE", "SUBSCRIPTION"]),
   expenseKind: z.enum(["FIXED", "VARIABLE"]).optional(),
   recurrence: z.enum(["ONCE", "MONTHLY"]).optional(),
   categoryName: z.string().optional(),
@@ -72,8 +72,8 @@ export class CreateTransactionController {
     @Body(bodyValidationPipe) body: CreateTransactionBodySchema,
     @CurrentUser() user: UserPayload,
   ) {
-    const { description, amount, date, type, expenseKind, recurrence, categoryName, source } =
-      body
+    const { description, amount, date, type, expenseKind, recurrence, source } = body
+    const categoryName = type === "SUBSCRIPTION" ? "Assinatura" : body.categoryName
     const context = await this.accountContext.resolve(user)
 
     let categoryId: string | null = null

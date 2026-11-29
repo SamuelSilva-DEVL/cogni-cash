@@ -15,7 +15,7 @@ export interface ApiTransaction {
   description: string
   amount: string
   date: string
-  type: "INCOME" | "EXPENSE"
+  type: "INCOME" | "EXPENSE" | "SUBSCRIPTION"
   expenseKind: "FIXED" | "VARIABLE" | null
   recurrence: "ONCE" | "MONTHLY" | null
   categoryName: string | null
@@ -62,7 +62,7 @@ export interface CreateTransactionInput {
   description: string
   amount: number
   date: string
-  type: "INCOME" | "EXPENSE"
+  type: "INCOME" | "EXPENSE" | "SUBSCRIPTION"
   expenseKind?: "FIXED" | "VARIABLE"
   recurrence?: "ONCE" | "MONTHLY"
   categoryName?: string
@@ -109,6 +109,7 @@ export interface MonthlyMetric {
 export interface MonthlySummary {
   variableExpenses: MonthlyMetric
   fixedExpenses: MonthlyMetric
+  subscriptions: MonthlyMetric
   incomes: MonthlyMetric
   rest: MonthlyMetric
 }

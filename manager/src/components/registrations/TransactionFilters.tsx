@@ -45,14 +45,14 @@ export const EMPTY_TRANSACTION_FILTERS: TransactionFilterValues = {
 }
 
 type TransactionFiltersProps = {
-  variant: "expense" | "receipt"
+  variant: "expense" | "receipt" | "subscription"
   value: TransactionFilterValues
   onChange: (next: TransactionFilterValues) => void
   className?: string
 }
 
 function countActiveFilters(
-  variant: "expense" | "receipt",
+  variant: "expense" | "receipt" | "subscription",
   value: TransactionFilterValues,
 ) {
   let count = 0
@@ -62,6 +62,8 @@ function countActiveFilters(
   if (variant === "expense") {
     if (value.category) count += 1
     if (value.type) count += 1
+  } else if (variant === "subscription") {
+    if (value.category) count += 1
   } else if (value.recurrence) {
     count += 1
   }
@@ -78,7 +80,7 @@ export function TransactionFilters({
   const [draft, setDraft] = useState(value)
   const activeFilters = countActiveFilters(variant, value)
   const searchPlaceholder =
-    variant === "expense" ? "Buscar descrição…" : "Buscar origem…"
+    variant === "receipt" ? "Buscar origem…" : "Buscar descrição…"
 
   const patchDraft = (partial: Partial<TransactionFilterValues>) => {
     setDraft((current) => ({ ...current, ...partial }))
@@ -132,7 +134,7 @@ export function TransactionFilters({
           >
             <div className="flex flex-col gap-2">
               <Label htmlFor="filter-search">
-                {variant === "expense" ? "Descrição" : "Origem"}
+                {variant === "receipt" ? "Origem" : "Descrição"}
               </Label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -148,51 +150,52 @@ export function TransactionFilters({
             </div>
 
             {variant === "expense" && (
-              <>
-                <div className="flex flex-col gap-2">
-                  <Label>Tipo</Label>
-                  <Select
-                    value={draft.type || ALL_VALUE}
-                    onValueChange={(type) =>
-                      patchDraft({ type: type === ALL_VALUE ? "" : type })
-                    }
-                  >
-                    <SelectTrigger className="h-10 w-full bg-white">
-                      <SelectValue placeholder="Todos os tipos" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL_VALUE}>Todos os tipos</SelectItem>
-                      <SelectItem value="fixo">Fixa</SelectItem>
-                      <SelectItem value="variavel">Variável</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label>Categoria</Label>
-                  <Select
-                    value={draft.category || ALL_VALUE}
-                    onValueChange={(category) =>
-                      patchDraft({
-                        category: category === ALL_VALUE ? "" : category,
-                      })
-                    }
-                  >
-                    <SelectTrigger className="h-10 w-full bg-white">
-                      <SelectValue placeholder="Todas as categorias" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={ALL_VALUE}>
-                        Todas as categorias
+              <div className="flex flex-col gap-2">
+                <Label>Tipo</Label>
+                <Select
+                  value={draft.type || ALL_VALUE}
+                  onValueChange={(type) =>
+                    patchDraft({ type: type === ALL_VALUE ? "" : type })
+                  }
+                >
+                  <SelectTrigger className="h-10 w-full bg-white">
+                    <SelectValue placeholder="Todos os tipos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_VALUE}>Todos os tipos</SelectItem>
+                    <SelectItem value="fixo">Fixa</SelectItem>
+                    <SelectItem value="variavel">Variável</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {variant !== "receipt" && (
+              <div className="flex flex-col gap-2">
+                <Label>Categoria</Label>
+                <Select
+                  value={draft.category || ALL_VALUE}
+                  onValueChange={(category) =>
+                    patchDraft({
+                      category: category === ALL_VALUE ? "" : category,
+                    })
+                  }
+                >
+                  <SelectTrigger className="h-10 w-full bg-white">
+                    <SelectValue placeholder="Todas as categorias" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_VALUE}>
+                      Todas as categorias
+                    </SelectItem>
+                    {Object.entries(CATEGORY_LABELS).map(([id, label]) => (
+                      <SelectItem key={id} value={id}>
+                        {label}
                       </SelectItem>
-                      {Object.entries(CATEGORY_LABELS).map(([id, label]) => (
-                        <SelectItem key={id} value={id}>
-                          {label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             )}
 
             {variant === "receipt" && (

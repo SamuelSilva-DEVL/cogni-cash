@@ -27,6 +27,14 @@ export interface Receipt {
   recurrence: 'unico' | 'mensal'
 }
 
+export interface Subscription {
+  id: string
+  value: number
+  category: Expense['category']
+  date: string
+  description: string
+}
+
 export interface FinancialHealth {
   score: number
   status: 'excelente' | 'bom' | 'atencao' | 'critico'

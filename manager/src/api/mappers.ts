@@ -1,4 +1,4 @@
-import { Goal, Expense, Receipt } from "@/src/types"
+import { Goal, Expense, Receipt, Subscription } from "@/src/types"
 import { ApiGoal, ApiTransaction } from "./types"
 
 const CATEGORY_SLUG_MAP: Record<string, Expense["category"]> = {
@@ -46,6 +46,16 @@ export function mapTransactionToExpense(transaction: ApiTransaction): Expense {
     value: Number(transaction.amount),
     category: normalizeCategoryName(transaction.categoryName),
     type: transaction.expenseKind === "FIXED" ? "fixo" : "variavel",
+    date: transaction.date.split("T")[0],
+    description: transaction.description,
+  }
+}
+
+export function mapTransactionToSubscription(transaction: ApiTransaction): Subscription {
+  return {
+    id: transaction.id,
+    value: Number(transaction.amount),
+    category: normalizeCategoryName(transaction.categoryName),
     date: transaction.date.split("T")[0],
     description: transaction.description,
   }

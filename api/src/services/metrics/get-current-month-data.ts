@@ -9,7 +9,7 @@ export class GetCurrentMonthDataService {
   async getCurrentMonthData(accountId: string) {
     const { periodStart, periodEnd } = getCurrentMonthDateRange();
 
-    const [totalVariableExpenses, totalFixedExpenses, totalIncomes] =
+    const [totalVariableExpenses, totalFixedExpenses, totalSubscriptions, totalIncomes] =
       await Promise.all([
         this.prisma.transaction.aggregate({
           where: {
@@ -40,6 +40,18 @@ export class GetCurrentMonthDataService {
         this.prisma.transaction.aggregate({
           where: {
             accountId,
+            type: "SUBSCRIPTION",
+            date: {
+              gte: periodStart,
+              lte: periodEnd,
+            },
+          },
+          _sum: { amount: true },
+          _count: { _all: true },
+        }),
+        this.prisma.transaction.aggregate({
+          where: {
+            accountId,
             type: "INCOME",
             date: {
               gte: periodStart,
@@ -51,11 +63,17 @@ export class GetCurrentMonthDataService {
         }),
       ]);
 
-    const totalRest = Number(totalIncomes._sum.amount ?? 0) - (Number(totalVariableExpenses._sum.amount ?? 0) + Number(totalFixedExpenses._sum.amount ?? 0));
+    const subscriptionTotal = Number(totalSubscriptions._sum.amount ?? 0);
+    const totalRest =
+      Number(totalIncomes._sum.amount ?? 0) -
+      (Number(totalVariableExpenses._sum.amount ?? 0) +
+        Number(totalFixedExpenses._sum.amount ?? 0) +
+        subscriptionTotal);
 
     return {
       totalVariableExpenses: Number(totalVariableExpenses._sum.amount ?? 0),
       totalFixedExpenses: Number(totalFixedExpenses._sum.amount ?? 0),
+      totalSubscriptions: subscriptionTotal,
       totalIncomes: Number(totalIncomes._sum.amount ?? 0),
       totalRest: totalRest,
     };

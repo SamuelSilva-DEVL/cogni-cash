@@ -20,7 +20,7 @@ import {
 import z from "zod"
 
 const fetchTransactionQuerySchema = z.object({
-  type: z.enum(["INCOME", "EXPENSE"]),
+  type: z.enum(["INCOME", "EXPENSE", "SUBSCRIPTION"]),
   page: z
     .string()
     .optional()
@@ -44,11 +44,11 @@ export class FetchTransactionsByTypeController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: "Buscar transações por tipo (INCOME ou EXPENSE)" })
+  @ApiOperation({ summary: "Buscar transações por tipo (INCOME, EXPENSE ou SUBSCRIPTION)" })
   @ApiQuery({
     name: "type",
     required: true,
-    enum: ["INCOME", "EXPENSE"],
+    enum: ["INCOME", "EXPENSE", "SUBSCRIPTION"],
   })
   @ApiQuery({
     name: "page",

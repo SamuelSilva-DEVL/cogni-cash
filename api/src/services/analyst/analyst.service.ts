@@ -145,12 +145,18 @@ export class AnalystService {
           })
 
     const names = new Map(categories.map((category) => [category.id, category.name]))
-    const buckets: CategoryBucket[] = grouped.map((row) => ({
-      type: row.type,
-      name: row.categoryId ? (names.get(row.categoryId) ?? "Sem categoria") : "Sem categoria",
-      totalCents: moneyToCents(row._sum.amount),
-      count: row._count._all,
-    }))
+    const buckets: CategoryBucket[] = grouped.flatMap((row) => {
+      if (row.type !== "INCOME" && row.type !== "EXPENSE") return []
+
+      return [
+        {
+          type: row.type,
+          name: row.categoryId ? (names.get(row.categoryId) ?? "Sem categoria") : "Sem categoria",
+          totalCents: moneyToCents(row._sum.amount),
+          count: row._count._all,
+        },
+      ]
+    })
 
     return {
       range,
@@ -210,6 +216,7 @@ export class AnalystService {
     const transactions = await this.prisma.transaction.findMany({
       where: {
         accountId,
+        type: { in: ["INCOME", "EXPENSE"] },
         date: {
           gte: range.from,
           lte: range.to,
@@ -222,12 +229,18 @@ export class AnalystService {
       },
     })
 
-    return transactions.map((transaction) => ({
-      date: transaction.date,
-      type: transaction.type,
-      description: transaction.description,
-      category: transaction.category?.name ?? null,
-      amountCents: moneyToCents(transaction.amount),
-    }))
+    return transactions.flatMap((transaction) => {
+      if (transaction.type !== "INCOME" && transaction.type !== "EXPENSE") return []
+
+      return [
+        {
+          date: transaction.date,
+          type: transaction.type,
+          description: transaction.description,
+          category: transaction.category?.name ?? null,
+          amountCents: moneyToCents(transaction.amount),
+        },
+      ]
+    })
   }
 }

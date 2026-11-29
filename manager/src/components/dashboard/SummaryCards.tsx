@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useMonthlySummary } from "@/src/hooks/use-monthly-summary"
 import { formatCurrency } from "@/src/lib/utils"
-import { TrendingDown, TrendingUp, DollarSign, Wallet } from "lucide-react"
+import { TrendingDown, TrendingUp, DollarSign, Repeat, Wallet } from "lucide-react"
 import { cn } from "@/src/lib/utils"
 
 const emptyMetric = { total: 0, percentage: 0, metrics: "" }
@@ -14,6 +14,7 @@ export const SummaryCards = () => {
   const incomes = data?.incomes ?? emptyMetric
   const fixedExpenses = data?.fixedExpenses ?? emptyMetric
   const variableExpenses = data?.variableExpenses ?? emptyMetric
+  const subscriptions = data?.subscriptions ?? emptyMetric
   const rest = data?.rest ?? emptyMetric
 
   const cards = [
@@ -42,6 +43,14 @@ export const SummaryCards = () => {
       iconClass: "bg-blue-50 text-blue-700",
     },
     {
+      title: "Assinaturas",
+      value: formatCurrency(Number(subscriptions.total)),
+      hint: subscriptions.metrics,
+      percentage: Number(subscriptions.percentage),
+      icon: Repeat,
+      iconClass: "bg-violet-50 text-violet-700",
+    },
+    {
       title: "Saldo disponível",
       value: formatCurrency(Number(rest.total)),
       hint: rest.metrics,
@@ -54,8 +63,8 @@ export const SummaryCards = () => {
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {Array.from({ length: 5 }).map((_, i) => (
           <Card key={i}>
             <CardContent className="p-5">
               <Skeleton className="mb-3 h-4 w-24" />
@@ -76,7 +85,7 @@ export const SummaryCards = () => {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       {cards.map((card) => (
         <Card key={card.title}>
           <CardContent className="p-5">

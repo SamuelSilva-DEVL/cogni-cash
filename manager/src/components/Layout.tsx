@@ -7,6 +7,7 @@ import {
   Target,
   TrendingUp,
   TrendingDown,
+  Repeat,
   Gauge,
   Wallet,
   Menu,
@@ -50,6 +51,7 @@ const ROUTE_LABELS: Record<string, string> = {
   goals: 'Metas',
   registrations: 'Registros',
   expenses: 'Despesas',
+  subscriptions: 'Assinaturas',
   receipts: 'Receitas',
   budgets: 'Limites',
 }
@@ -66,6 +68,7 @@ const NAV_SECTIONS = [
     label: 'Finanças',
     items: [
       { name: 'Despesas', href: '/registrations/expenses', icon: TrendingDown },
+      { name: 'Assinaturas', href: '/registrations/subscriptions', icon: Repeat },
       { name: 'Receitas', href: '/registrations/receipts', icon: TrendingUp },
       { name: 'Limites', href: '/registrations/budgets', icon: Gauge },
       { name: 'Metas', href: '/goals', icon: Target },

@@ -7,10 +7,11 @@ import {
 import {
   mapTransactionToExpense,
   mapTransactionToReceipt,
+  mapTransactionToSubscription,
   toIsoDateTime,
 } from "@/src/api/mappers"
 import { CreateTransactionInput } from "@/src/api/types"
-import { Expense, Receipt } from "@/src/types"
+import { Expense, Receipt, Subscription } from "@/src/types"
 import { CATEGORY_LABELS } from "@/src/lib/mockData"
 import { useAuth } from "@/src/contexts/authContext"
 
@@ -50,6 +51,24 @@ export function useReceipts(page = 1) {
   })
 }
 
+export function useSubscriptions(page = 1) {
+  const { access_token } = useAuth()
+
+  return useQuery({
+    queryKey: queryKeys.transactions.byType("SUBSCRIPTION", page),
+    queryFn: async () => {
+      const data = await fetchTransactions("SUBSCRIPTION", page)
+      return {
+        subscriptions: data.transactions.map(mapTransactionToSubscription),
+        total: data.total,
+        page: data.page,
+        pageSize: data.pageSize,
+      }
+    },
+    enabled: !!access_token,
+  })
+}
+
 export function useCreateExpense() {
   const queryClient = useQueryClient()
 
@@ -68,6 +87,28 @@ export function useCreateExpense() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
+    },
+  })
+}
+
+export function useCreateSubscription() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (subscription: Omit<Subscription, "id" | "category">) => {
+      const input: CreateTransactionInput = {
+        description: subscription.description,
+        amount: subscription.value,
+        date: toIsoDateTime(subscription.date),
+        type: "SUBSCRIPTION",
+        categoryName: CATEGORY_LABELS.assinatura,
+      }
+      return createTransaction(input)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
     },

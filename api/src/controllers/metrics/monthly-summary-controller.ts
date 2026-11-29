@@ -83,8 +83,15 @@ export class MonthlySummaryController {
     const metricFixedExpenses = calculateMetric(totalFixedExpensesSnapshot, currentMonthData.totalFixedExpenses);
     const totalIncomesSnapshot = Number(snapshots?.totalIncomes ?? 0);
     const metricIncomes = calculateMetric(totalIncomesSnapshot, currentMonthData.totalIncomes);
+    const totalSubscriptionsSnapshot = Number(snapshots?.totalSubscriptions ?? 0);
+    const metricSubscriptions = calculateMetric(
+      totalSubscriptionsSnapshot,
+      currentMonthData.totalSubscriptions,
+    );
 
-    const totalRestSnapshot = (totalIncomesSnapshot) - ((totalVariableExpensesSnapshot) + (totalFixedExpensesSnapshot));
+    const totalRestSnapshot =
+      totalIncomesSnapshot -
+      (totalVariableExpensesSnapshot + totalFixedExpensesSnapshot + totalSubscriptionsSnapshot);
     const metricRest = calculateMetric(totalRestSnapshot, currentMonthData.totalRest);
 
     return {
@@ -102,6 +109,11 @@ export class MonthlySummaryController {
         total: currentMonthData.totalIncomes,
         percentage: metricIncomes,
         metrics: metricLabel(metricIncomes),
+      },
+      subscriptions: {
+        total: currentMonthData.totalSubscriptions,
+        percentage: metricSubscriptions,
+        metrics: metricLabel(metricSubscriptions),
       },
       rest: {
         total: currentMonthData.totalRest,
