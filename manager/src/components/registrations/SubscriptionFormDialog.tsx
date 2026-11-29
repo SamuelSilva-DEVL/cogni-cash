@@ -14,6 +14,7 @@ import {
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
+import { DatePicker } from "@/src/components/ui/date-picker"
 import { useCreateSubscription } from "@/src/hooks/use-transactions"
 import {
   formatCurrencyInput,
@@ -59,6 +60,7 @@ export function SubscriptionFormDialog({ open, onOpenChange }: SubscriptionFormD
   })
 
   const value = watch("value")
+  const date = watch("date")
 
   useEffect(() => {
     if (open) {
@@ -123,7 +125,16 @@ export function SubscriptionFormDialog({ open, onOpenChange }: SubscriptionFormD
 
               <div className="space-y-1.5">
                 <Label htmlFor="sub-date">Data</Label>
-                <Input id="sub-date" type="date" {...register("date")} />
+                <DatePicker
+                  id="sub-date"
+                  value={date}
+                  onChange={(nextDate) =>
+                    setValue("date", nextDate, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                  }
+                />
                 {errors.date && (
                   <p className="text-sm text-destructive">{errors.date.message}</p>
                 )}

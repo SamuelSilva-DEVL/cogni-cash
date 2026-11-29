@@ -15,6 +15,7 @@ import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { FieldSelect } from "@/src/components/ui/field-select"
 import { Label } from "@/src/components/ui/label"
+import { DatePicker } from "@/src/components/ui/date-picker"
 import { useCreateReceipt } from "@/src/hooks/use-transactions"
 import {
   formatCurrencyInput,
@@ -63,6 +64,7 @@ export function ReceiptFormDialog({ open, onOpenChange }: ReceiptFormDialogProps
   })
 
   const value = watch("value")
+  const date = watch("date")
 
   useEffect(() => {
     if (open) {
@@ -128,7 +130,16 @@ export function ReceiptFormDialog({ open, onOpenChange }: ReceiptFormDialogProps
 
               <div className="space-y-1.5">
                 <Label htmlFor="rec-date">Data</Label>
-                <Input id="rec-date" type="date" {...register("date")} />
+                <DatePicker
+                  id="rec-date"
+                  value={date}
+                  onChange={(nextDate) =>
+                    setValue("date", nextDate, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                  }
+                />
                 {errors.date && (
                   <p className="text-sm text-destructive">{errors.date.message}</p>
                 )}

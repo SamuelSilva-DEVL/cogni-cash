@@ -16,6 +16,7 @@ import {
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
+import { DatePicker } from "@/src/components/ui/date-picker"
 import {
   formatCurrencyFromNumber,
   formatCurrencyInput,
@@ -101,6 +102,7 @@ export const GoalFormDialog = ({
   }, [open, goal, reset])
 
   const category = watch("category")
+  const deadlineDate = watch("deadlineDate")
   const totalValue = watch("totalValue")
   const currentValue = watch("currentValue")
 
@@ -224,10 +226,15 @@ export const GoalFormDialog = ({
 
             <div className="space-y-1.5">
               <Label htmlFor="deadlineDate">Prazo</Label>
-              <Input
+              <DatePicker
                 id="deadlineDate"
-                type="date"
-                {...register("deadlineDate")}
+                value={deadlineDate}
+                onChange={(nextDate) =>
+                  setValue("deadlineDate", nextDate, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
               />
               {errors.deadlineDate && (
                 <p className="text-sm text-red-600">{errors.deadlineDate.message}</p>

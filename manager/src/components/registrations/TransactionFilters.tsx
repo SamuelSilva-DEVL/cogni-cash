@@ -5,6 +5,7 @@ import { cn } from "@/src/lib/utils"
 import { Badge } from "@/src/components/ui/badge"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
+import { DatePicker } from "@/src/components/ui/date-picker"
 import { Label } from "@/src/components/ui/label"
 import {
   Popover,
@@ -119,10 +120,17 @@ export function TransactionFilters({
           align="start"
           className="w-[360px] p-4"
           onInteractOutside={(event) => {
-            const target = event.target as HTMLElement
-            if (target.closest("[data-slot='select-content']")) {
-              event.preventDefault()
-            }
+            const targets = [event.target, event.detail.originalEvent.target]
+            const isNestedLayer = targets.some(
+              (target) =>
+                target instanceof Element &&
+                Boolean(
+                  target.closest(
+                    "[data-slot='popover-content'], [data-slot='calendar'], [data-slot='select-content']",
+                  ),
+                ),
+            )
+            if (isNestedLayer) event.preventDefault()
           }}
         >
           <form
@@ -224,20 +232,22 @@ export function TransactionFilters({
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="filter-date-from">Data inicial</Label>
-                <Input
+                <DatePicker
                   id="filter-date-from"
-                  type="date"
                   value={draft.dateFrom}
-                  onChange={(e) => patchDraft({ dateFrom: e.target.value })}
+                  clearable
+                  placeholder="Inicial"
+                  onChange={(dateFrom) => patchDraft({ dateFrom })}
                 />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="filter-date-to">Data final</Label>
-                <Input
+                <DatePicker
                   id="filter-date-to"
-                  type="date"
                   value={draft.dateTo}
-                  onChange={(e) => patchDraft({ dateTo: e.target.value })}
+                  clearable
+                  placeholder="Final"
+                  onChange={(dateTo) => patchDraft({ dateTo })}
                 />
               </div>
             </div>
