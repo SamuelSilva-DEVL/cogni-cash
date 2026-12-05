@@ -16,10 +16,13 @@ export interface ApiTransaction {
   amount: string
   date: string
   type: "INCOME" | "EXPENSE" | "SUBSCRIPTION"
-  expenseKind: "FIXED" | "VARIABLE" | null
+  expenseKind: "FIXED" | "VARIABLE" | "INSTALLMENT" | null
   recurrence: "ONCE" | "MONTHLY" | null
   categoryName: string | null
   source: string | null
+  installmentStartsAt: string | null
+  installmentEndsAt: string | null
+  installmentAmount: string | null
   createdAt: string
 }
 
@@ -63,10 +66,12 @@ export interface CreateTransactionInput {
   amount: number
   date: string
   type: "INCOME" | "EXPENSE" | "SUBSCRIPTION"
-  expenseKind?: "FIXED" | "VARIABLE"
+  expenseKind?: "FIXED" | "VARIABLE" | "INSTALLMENT"
   recurrence?: "ONCE" | "MONTHLY"
   categoryName?: string
   source?: string
+  installmentStartsAt?: string
+  installmentEndsAt?: string
 }
 
 export interface CategoryBudgetItem {

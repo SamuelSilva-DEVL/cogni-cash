@@ -58,6 +58,12 @@ export const mockGoals: Goal[] = [
   },
 ]
 
+const emptyInstallment = {
+  installmentStartsAt: null,
+  installmentEndsAt: null,
+  installmentAmount: null,
+} as const
+
 export const mockExpenses: Expense[] = [
   {
     id: '1',
@@ -66,6 +72,7 @@ export const mockExpenses: Expense[] = [
     type: 'fixo',
     date: '2026-02-01',
     description: 'Aluguel',
+    ...emptyInstallment,
   },
   {
     id: '2',
@@ -74,6 +81,7 @@ export const mockExpenses: Expense[] = [
     type: 'variavel',
     date: '2026-02-05',
     description: 'Supermercado',
+    ...emptyInstallment,
   },
   {
     id: '3',
@@ -82,6 +90,7 @@ export const mockExpenses: Expense[] = [
     type: 'fixo',
     date: '2026-02-01',
     description: 'Combustível',
+    ...emptyInstallment,
   },
   {
     id: '4',
@@ -90,6 +99,7 @@ export const mockExpenses: Expense[] = [
     type: 'fixo',
     date: '2026-02-01',
     description: 'Plano de Saúde',
+    ...emptyInstallment,
   },
   {
     id: '5',
@@ -98,6 +108,7 @@ export const mockExpenses: Expense[] = [
     type: 'variavel',
     date: '2026-02-10',
     description: 'Cinema e restaurante',
+    ...emptyInstallment,
   },
   {
     id: '6',
@@ -106,6 +117,7 @@ export const mockExpenses: Expense[] = [
     type: 'fixo',
     date: '2026-02-01',
     description: 'Curso online',
+    ...emptyInstallment,
   },
   {
     id: '7',
@@ -114,6 +126,7 @@ export const mockExpenses: Expense[] = [
     type: 'variavel',
     date: '2026-02-12',
     description: 'Presentes',
+    ...emptyInstallment,
   },
   {
     id: '8',
@@ -122,6 +135,7 @@ export const mockExpenses: Expense[] = [
     type: 'variavel',
     date: '2026-02-14',
     description: 'Restaurantes',
+    ...emptyInstallment,
   },
 ]
 

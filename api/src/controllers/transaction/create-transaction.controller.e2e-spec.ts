@@ -88,6 +88,9 @@ describe("Create Transaction (e2e)", () => {
     expect(expenses.body.transactions[0]).toMatchObject({
       description: "Aluguel",
       expenseKind: "FIXED",
+      installmentStartsAt: null,
+      installmentEndsAt: null,
+      installmentAmount: null,
     })
 
     const incomes = await request(app.getHttpServer())
@@ -101,6 +104,78 @@ describe("Create Transaction (e2e)", () => {
       recurrence: "MONTHLY",
       source: "Trabalho",
     })
+  })
+
+  test("[POST] /transactions persists installment expense with calculated amount", async () => {
+    const setup = await createTitularWithWhitelabel(prisma, {
+      email: `installment-${Date.now()}@example.com`,
+    })
+
+    const accessToken = signAccessToken(jwt, setup)
+
+    const response = await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Notebook",
+        amount: 1000,
+        date: "2026-01-15T12:00:00.000Z",
+        type: "EXPENSE",
+        expenseKind: "INSTALLMENT",
+        categoryName: "Educação",
+        installmentStartsAt: "2026-01-15T12:00:00.000Z",
+        installmentEndsAt: "2026-03-15T12:00:00.000Z",
+      })
+
+    expect(response.statusCode).toBe(201)
+    expect(response.body).toMatchObject({
+      description: "Notebook",
+      type: "EXPENSE",
+      expenseKind: "INSTALLMENT",
+      amount: "1000",
+      installmentAmount: "333.33",
+      installmentStartsAt: "2026-01-15T12:00:00.000Z",
+      installmentEndsAt: "2026-03-15T12:00:00.000Z",
+      date: "2026-01-15T12:00:00.000Z",
+    })
+
+    const expenses = await request(app.getHttpServer())
+      .get("/transactions")
+      .query({ type: "EXPENSE" })
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(expenses.statusCode).toBe(200)
+    expect(expenses.body.transactions[0]).toMatchObject({
+      description: "Notebook",
+      expenseKind: "INSTALLMENT",
+      installmentAmount: "333.33",
+      installmentStartsAt: "2026-01-15T12:00:00.000Z",
+      installmentEndsAt: "2026-03-15T12:00:00.000Z",
+    })
+  })
+
+  test("[POST] /transactions rejects installment with end before start", async () => {
+    const setup = await createTitularWithWhitelabel(prisma, {
+      email: `installment-invalid-${Date.now()}@example.com`,
+    })
+
+    const accessToken = signAccessToken(jwt, setup)
+
+    const response = await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Notebook",
+        amount: 1000,
+        date: "2026-03-15T12:00:00.000Z",
+        type: "EXPENSE",
+        expenseKind: "INSTALLMENT",
+        categoryName: "Educação",
+        installmentStartsAt: "2026-03-15T12:00:00.000Z",
+        installmentEndsAt: "2026-01-15T12:00:00.000Z",
+      })
+
+    expect(response.statusCode).toBe(400)
   })
 
   test("[POST] /transactions keeps subscriptions out of expenses", async () => {

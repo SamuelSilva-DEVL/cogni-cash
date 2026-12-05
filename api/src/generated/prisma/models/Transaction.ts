@@ -28,10 +28,12 @@ export type AggregateTransaction = {
 
 export type TransactionAvgAggregateOutputType = {
   amount: runtime.Decimal | null
+  installmentAmount: runtime.Decimal | null
 }
 
 export type TransactionSumAggregateOutputType = {
   amount: runtime.Decimal | null
+  installmentAmount: runtime.Decimal | null
 }
 
 export type TransactionMinAggregateOutputType = {
@@ -45,6 +47,9 @@ export type TransactionMinAggregateOutputType = {
   expenseKind: $Enums.expenseKind | null
   recurrence: $Enums.incomeRecurrence | null
   source: string | null
+  installmentStartsAt: Date | null
+  installmentEndsAt: Date | null
+  installmentAmount: runtime.Decimal | null
   accountId: string | null
   categoryId: string | null
   createdBy: string | null
@@ -61,6 +66,9 @@ export type TransactionMaxAggregateOutputType = {
   expenseKind: $Enums.expenseKind | null
   recurrence: $Enums.incomeRecurrence | null
   source: string | null
+  installmentStartsAt: Date | null
+  installmentEndsAt: Date | null
+  installmentAmount: runtime.Decimal | null
   accountId: string | null
   categoryId: string | null
   createdBy: string | null
@@ -77,6 +85,9 @@ export type TransactionCountAggregateOutputType = {
   expenseKind: number
   recurrence: number
   source: number
+  installmentStartsAt: number
+  installmentEndsAt: number
+  installmentAmount: number
   accountId: number
   categoryId: number
   createdBy: number
@@ -86,10 +97,12 @@ export type TransactionCountAggregateOutputType = {
 
 export type TransactionAvgAggregateInputType = {
   amount?: true
+  installmentAmount?: true
 }
 
 export type TransactionSumAggregateInputType = {
   amount?: true
+  installmentAmount?: true
 }
 
 export type TransactionMinAggregateInputType = {
@@ -103,6 +116,9 @@ export type TransactionMinAggregateInputType = {
   expenseKind?: true
   recurrence?: true
   source?: true
+  installmentStartsAt?: true
+  installmentEndsAt?: true
+  installmentAmount?: true
   accountId?: true
   categoryId?: true
   createdBy?: true
@@ -119,6 +135,9 @@ export type TransactionMaxAggregateInputType = {
   expenseKind?: true
   recurrence?: true
   source?: true
+  installmentStartsAt?: true
+  installmentEndsAt?: true
+  installmentAmount?: true
   accountId?: true
   categoryId?: true
   createdBy?: true
@@ -135,6 +154,9 @@ export type TransactionCountAggregateInputType = {
   expenseKind?: true
   recurrence?: true
   source?: true
+  installmentStartsAt?: true
+  installmentEndsAt?: true
+  installmentAmount?: true
   accountId?: true
   categoryId?: true
   createdBy?: true
@@ -238,6 +260,9 @@ export type TransactionGroupByOutputType = {
   expenseKind: $Enums.expenseKind | null
   recurrence: $Enums.incomeRecurrence | null
   source: string | null
+  installmentStartsAt: Date | null
+  installmentEndsAt: Date | null
+  installmentAmount: runtime.Decimal | null
   accountId: string
   categoryId: string | null
   createdBy: string
@@ -277,6 +302,9 @@ export type TransactionWhereInput = {
   expenseKind?: Prisma.EnumexpenseKindNullableFilter<"Transaction"> | $Enums.expenseKind | null
   recurrence?: Prisma.EnumincomeRecurrenceNullableFilter<"Transaction"> | $Enums.incomeRecurrence | null
   source?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  installmentStartsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
+  installmentEndsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
+  installmentAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringFilter<"Transaction"> | string
@@ -296,6 +324,9 @@ export type TransactionOrderByWithRelationInput = {
   expenseKind?: Prisma.SortOrderInput | Prisma.SortOrder
   recurrence?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrderInput | Prisma.SortOrder
+  installmentStartsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  installmentEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  installmentAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -318,6 +349,9 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   expenseKind?: Prisma.EnumexpenseKindNullableFilter<"Transaction"> | $Enums.expenseKind | null
   recurrence?: Prisma.EnumincomeRecurrenceNullableFilter<"Transaction"> | $Enums.incomeRecurrence | null
   source?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  installmentStartsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
+  installmentEndsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
+  installmentAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringFilter<"Transaction"> | string
@@ -337,6 +371,9 @@ export type TransactionOrderByWithAggregationInput = {
   expenseKind?: Prisma.SortOrderInput | Prisma.SortOrder
   recurrence?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrderInput | Prisma.SortOrder
+  installmentStartsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  installmentEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  installmentAmount?: Prisma.SortOrderInput | Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -361,6 +398,9 @@ export type TransactionScalarWhereWithAggregatesInput = {
   expenseKind?: Prisma.EnumexpenseKindNullableWithAggregatesFilter<"Transaction"> | $Enums.expenseKind | null
   recurrence?: Prisma.EnumincomeRecurrenceNullableWithAggregatesFilter<"Transaction"> | $Enums.incomeRecurrence | null
   source?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
+  installmentStartsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Transaction"> | Date | string | null
+  installmentEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Transaction"> | Date | string | null
+  installmentAmount?: Prisma.DecimalNullableWithAggregatesFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
@@ -377,6 +417,9 @@ export type TransactionCreateInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   account: Prisma.AccountCreateNestedOneWithoutTransactionsInput
   category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTransactionsInput
@@ -393,6 +436,9 @@ export type TransactionUncheckedCreateInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId: string
   categoryId?: string | null
   createdBy: string
@@ -409,6 +455,9 @@ export type TransactionUpdateInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   account?: Prisma.AccountUpdateOneRequiredWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTransactionsNestedInput
@@ -425,6 +474,9 @@ export type TransactionUncheckedUpdateInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -441,6 +493,9 @@ export type TransactionCreateManyInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId: string
   categoryId?: string | null
   createdBy: string
@@ -457,6 +512,9 @@ export type TransactionUpdateManyMutationInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
 }
 
 export type TransactionUncheckedUpdateManyInput = {
@@ -470,6 +528,9 @@ export type TransactionUncheckedUpdateManyInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -496,6 +557,9 @@ export type TransactionCountOrderByAggregateInput = {
   expenseKind?: Prisma.SortOrder
   recurrence?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  installmentStartsAt?: Prisma.SortOrder
+  installmentEndsAt?: Prisma.SortOrder
+  installmentAmount?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -503,6 +567,7 @@ export type TransactionCountOrderByAggregateInput = {
 
 export type TransactionAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  installmentAmount?: Prisma.SortOrder
 }
 
 export type TransactionMaxOrderByAggregateInput = {
@@ -516,6 +581,9 @@ export type TransactionMaxOrderByAggregateInput = {
   expenseKind?: Prisma.SortOrder
   recurrence?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  installmentStartsAt?: Prisma.SortOrder
+  installmentEndsAt?: Prisma.SortOrder
+  installmentAmount?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -532,6 +600,9 @@ export type TransactionMinOrderByAggregateInput = {
   expenseKind?: Prisma.SortOrder
   recurrence?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  installmentStartsAt?: Prisma.SortOrder
+  installmentEndsAt?: Prisma.SortOrder
+  installmentAmount?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -539,6 +610,7 @@ export type TransactionMinOrderByAggregateInput = {
 
 export type TransactionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  installmentAmount?: Prisma.SortOrder
 }
 
 export type TransactionCreateNestedManyWithoutCreatorInput = {
@@ -687,6 +759,14 @@ export type NullableEnumincomeRecurrenceFieldUpdateOperationsInput = {
   set?: $Enums.incomeRecurrence | null
 }
 
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
 export type TransactionCreateWithoutCreatorInput = {
   id?: string
   description: string
@@ -698,6 +778,9 @@ export type TransactionCreateWithoutCreatorInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   account: Prisma.AccountCreateNestedOneWithoutTransactionsInput
   category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
 }
@@ -713,6 +796,9 @@ export type TransactionUncheckedCreateWithoutCreatorInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId: string
   categoryId?: string | null
 }
@@ -757,6 +843,9 @@ export type TransactionScalarWhereInput = {
   expenseKind?: Prisma.EnumexpenseKindNullableFilter<"Transaction"> | $Enums.expenseKind | null
   recurrence?: Prisma.EnumincomeRecurrenceNullableFilter<"Transaction"> | $Enums.incomeRecurrence | null
   source?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  installmentStartsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
+  installmentEndsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
+  installmentAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringFilter<"Transaction"> | string
@@ -773,6 +862,9 @@ export type TransactionCreateWithoutAccountInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTransactionsInput
 }
@@ -788,6 +880,9 @@ export type TransactionUncheckedCreateWithoutAccountInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   categoryId?: string | null
   createdBy: string
 }
@@ -829,6 +924,9 @@ export type TransactionCreateWithoutCategoryInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   account: Prisma.AccountCreateNestedOneWithoutTransactionsInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTransactionsInput
 }
@@ -844,6 +942,9 @@ export type TransactionUncheckedCreateWithoutCategoryInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId: string
   createdBy: string
 }
@@ -885,6 +986,9 @@ export type TransactionCreateManyCreatorInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId: string
   categoryId?: string | null
 }
@@ -900,6 +1004,9 @@ export type TransactionUpdateWithoutCreatorInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   account?: Prisma.AccountUpdateOneRequiredWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
 }
@@ -915,6 +1022,9 @@ export type TransactionUncheckedUpdateWithoutCreatorInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -930,6 +1040,9 @@ export type TransactionUncheckedUpdateManyWithoutCreatorInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -945,6 +1058,9 @@ export type TransactionCreateManyAccountInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   categoryId?: string | null
   createdBy: string
 }
@@ -960,6 +1076,9 @@ export type TransactionUpdateWithoutAccountInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTransactionsNestedInput
 }
@@ -975,6 +1094,9 @@ export type TransactionUncheckedUpdateWithoutAccountInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -990,6 +1112,9 @@ export type TransactionUncheckedUpdateManyWithoutAccountInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -1005,6 +1130,9 @@ export type TransactionCreateManyCategoryInput = {
   expenseKind?: $Enums.expenseKind | null
   recurrence?: $Enums.incomeRecurrence | null
   source?: string | null
+  installmentStartsAt?: Date | string | null
+  installmentEndsAt?: Date | string | null
+  installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId: string
   createdBy: string
 }
@@ -1020,6 +1148,9 @@ export type TransactionUpdateWithoutCategoryInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   account?: Prisma.AccountUpdateOneRequiredWithoutTransactionsNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTransactionsNestedInput
 }
@@ -1035,6 +1166,9 @@ export type TransactionUncheckedUpdateWithoutCategoryInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -1050,6 +1184,9 @@ export type TransactionUncheckedUpdateManyWithoutCategoryInput = {
   expenseKind?: Prisma.NullableEnumexpenseKindFieldUpdateOperationsInput | $Enums.expenseKind | null
   recurrence?: Prisma.NullableEnumincomeRecurrenceFieldUpdateOperationsInput | $Enums.incomeRecurrence | null
   source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -1067,6 +1204,9 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   expenseKind?: boolean
   recurrence?: boolean
   source?: boolean
+  installmentStartsAt?: boolean
+  installmentEndsAt?: boolean
+  installmentAmount?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
@@ -1086,6 +1226,9 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   expenseKind?: boolean
   recurrence?: boolean
   source?: boolean
+  installmentStartsAt?: boolean
+  installmentEndsAt?: boolean
+  installmentAmount?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
@@ -1105,6 +1248,9 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   expenseKind?: boolean
   recurrence?: boolean
   source?: boolean
+  installmentStartsAt?: boolean
+  installmentEndsAt?: boolean
+  installmentAmount?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
@@ -1124,12 +1270,15 @@ export type TransactionSelectScalar = {
   expenseKind?: boolean
   recurrence?: boolean
   source?: boolean
+  installmentStartsAt?: boolean
+  installmentEndsAt?: boolean
+  installmentAmount?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "description" | "amount" | "date" | "createdAt" | "updatedAt" | "type" | "expenseKind" | "recurrence" | "source" | "accountId" | "categoryId" | "createdBy", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "description" | "amount" | "date" | "createdAt" | "updatedAt" | "type" | "expenseKind" | "recurrence" | "source" | "installmentStartsAt" | "installmentEndsAt" | "installmentAmount" | "accountId" | "categoryId" | "createdBy", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
@@ -1164,6 +1313,9 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     expenseKind: $Enums.expenseKind | null
     recurrence: $Enums.incomeRecurrence | null
     source: string | null
+    installmentStartsAt: Date | null
+    installmentEndsAt: Date | null
+    installmentAmount: runtime.Decimal | null
     accountId: string
     categoryId: string | null
     createdBy: string
@@ -1603,6 +1755,9 @@ export interface TransactionFieldRefs {
   readonly expenseKind: Prisma.FieldRef<"Transaction", 'expenseKind'>
   readonly recurrence: Prisma.FieldRef<"Transaction", 'incomeRecurrence'>
   readonly source: Prisma.FieldRef<"Transaction", 'String'>
+  readonly installmentStartsAt: Prisma.FieldRef<"Transaction", 'DateTime'>
+  readonly installmentEndsAt: Prisma.FieldRef<"Transaction", 'DateTime'>
+  readonly installmentAmount: Prisma.FieldRef<"Transaction", 'Decimal'>
   readonly accountId: Prisma.FieldRef<"Transaction", 'String'>
   readonly categoryId: Prisma.FieldRef<"Transaction", 'String'>
   readonly createdBy: Prisma.FieldRef<"Transaction", 'String'>

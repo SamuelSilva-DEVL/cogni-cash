@@ -1,10 +1,19 @@
 import { Goal, Expense, Receipt, FinancialHealth, CategoryExpense } from "@/src/types"
+import { expenseContributionForMonth } from "@/src/lib/installment"
 import { calculatePercentage, getDaysRemaining } from "@/src/lib/utils"
 
+function currentYearMonth(now = new Date()) {
+  return { year: now.getFullYear(), month: now.getMonth() + 1 }
+}
+
 export function getCategoryExpenses(expenses: Expense[]): CategoryExpense[] {
+  const { year, month } = currentYearMonth()
+
   const categoryTotals = expenses.reduce(
     (acc, expense) => {
-      acc[expense.category] = (acc[expense.category] || 0) + expense.value
+      const contribution = expenseContributionForMonth(expense, year, month)
+      if (contribution <= 0) return acc
+      acc[expense.category] = (acc[expense.category] || 0) + contribution
       return acc
     },
     {} as Record<string, number>,
@@ -20,12 +29,14 @@ export function getCategoryExpenses(expenses: Expense[]): CategoryExpense[] {
 }
 
 export function getTotalExpenses(expenses: Expense[]) {
+  const { year, month } = currentYearMonth()
+
   const fixed = expenses
-    .filter((e) => e.type === "fixo")
-    .reduce((sum, e) => sum + e.value, 0)
+    .filter((e) => e.type === "fixo" || e.type === "parcelado")
+    .reduce((sum, e) => sum + expenseContributionForMonth(e, year, month), 0)
   const variable = expenses
     .filter((e) => e.type === "variavel")
-    .reduce((sum, e) => sum + e.value, 0)
+    .reduce((sum, e) => sum + expenseContributionForMonth(e, year, month), 0)
   return { fixed, variable, total: fixed + variable }
 }
 

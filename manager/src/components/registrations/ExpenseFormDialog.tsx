@@ -16,13 +16,19 @@ import { Input } from "@/src/components/ui/input"
 import { FieldSelect } from "@/src/components/ui/field-select"
 import { Label } from "@/src/components/ui/label"
 import { DatePicker } from "@/src/components/ui/date-picker"
+import { MonthRangePicker } from "@/src/components/ui/month-range-picker"
 import { useCreateExpense } from "@/src/hooks/use-transactions"
 import {
   formatCurrencyInput,
   isPositiveCurrency,
   parseCurrencyInput,
 } from "@/src/lib/currency"
+import {
+  calculateInstallmentAmount,
+  countInclusiveMonths,
+} from "@/src/lib/installment"
 import { CATEGORY_LABELS } from "@/src/lib/mockData"
+import { formatCurrency } from "@/src/lib/utils"
 import { Expense } from "@/src/types"
 
 interface ExpenseFormDialogProps {
@@ -30,25 +36,67 @@ interface ExpenseFormDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-const expenseSchema = z.object({
-  value: z
-    .string()
-    .min(1, "Campo obrigatório")
-    .refine(isPositiveCurrency, "Informe um valor válido maior que zero"),
-  category: z.string().min(1, "Campo obrigatório"),
-  type: z.enum(["fixo", "variavel"]),
-  date: z.string().min(1, "Campo obrigatório"),
-  description: z.string().min(1, "Campo obrigatório"),
-})
+const expenseSchema = z
+  .object({
+    value: z
+      .string()
+      .min(1, "Campo obrigatório")
+      .refine(isPositiveCurrency, "Informe um valor válido maior que zero"),
+    category: z.string().min(1, "Campo obrigatório"),
+    type: z.enum(["fixo", "variavel", "parcelado"]),
+    date: z.string().min(1, "Campo obrigatório"),
+    installmentStartsAt: z.string().optional(),
+    installmentEndsAt: z.string().optional(),
+    description: z.string().min(1, "Campo obrigatório"),
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === "parcelado") {
+      if (!data.installmentStartsAt) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Campo obrigatório",
+          path: ["installmentStartsAt"],
+        })
+      }
+      if (!data.installmentEndsAt) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Campo obrigatório",
+          path: ["installmentEndsAt"],
+        })
+      }
+      if (
+        data.installmentStartsAt &&
+        data.installmentEndsAt &&
+        countInclusiveMonths(data.installmentStartsAt, data.installmentEndsAt) < 1
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Data final deve ser igual ou posterior à data inicial",
+          path: ["installmentEndsAt"],
+        })
+      }
+    }
+  })
 
 type ExpenseSchema = z.infer<typeof expenseSchema>
+
+const today = () => new Date().toISOString().split("T")[0]
 
 const DEFAULT_VALUES: ExpenseSchema = {
   value: "0,00",
   category: "alimentacao",
   type: "variavel",
-  date: new Date().toISOString().split("T")[0],
+  date: today(),
+  installmentStartsAt: today(),
+  installmentEndsAt: today(),
   description: "",
+}
+
+const TYPE_LABELS: Record<Expense["type"], string> = {
+  fixo: "Fixa",
+  variavel: "Variável",
+  parcelado: "Parcelada",
 }
 
 export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps) {
@@ -68,29 +116,54 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
 
   const value = watch("value")
   const date = watch("date")
+  const type = watch("type")
+  const installmentStartsAt = watch("installmentStartsAt")
+  const installmentEndsAt = watch("installmentEndsAt")
+
+  const isInstallment = type === "parcelado"
+  const months =
+    isInstallment && installmentStartsAt && installmentEndsAt
+      ? countInclusiveMonths(installmentStartsAt, installmentEndsAt)
+      : 0
+  const installmentPreview =
+    isInstallment && installmentStartsAt && installmentEndsAt
+      ? calculateInstallmentAmount(
+          parseCurrencyInput(value),
+          installmentStartsAt,
+          installmentEndsAt,
+        )
+      : null
 
   useEffect(() => {
     if (open) {
       reset({
         ...DEFAULT_VALUES,
-        date: new Date().toISOString().split("T")[0],
+        date: today(),
+        installmentStartsAt: today(),
+        installmentEndsAt: today(),
       })
     }
   }, [open, reset])
 
   const onSubmit = async (data: ExpenseSchema) => {
     try {
+      const isParcelado = data.type === "parcelado"
       await createExpense.mutateAsync({
         value: parseCurrencyInput(data.value),
         category: data.category as Expense["category"],
         type: data.type,
         date: data.date,
         description: data.description,
+        installmentStartsAt: isParcelado ? (data.installmentStartsAt ?? null) : null,
+        installmentEndsAt: isParcelado ? (data.installmentEndsAt ?? null) : null,
+        installmentAmount: null,
       })
       toast.success("Despesa registrada", { description: "Já está no seu histórico." })
       reset({
         ...DEFAULT_VALUES,
-        date: new Date().toISOString().split("T")[0],
+        date: today(),
+        installmentStartsAt: today(),
+        installmentEndsAt: today(),
       })
       onOpenChange(false)
     } catch (err) {
@@ -111,6 +184,26 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-4 px-6 py-5">
+            <div className="space-y-1.5">
+              <Label>Tipo</Label>
+              <div className="flex flex-wrap gap-4 pt-0.5">
+                {(["fixo", "variavel", "parcelado"] as Expense["type"][]).map((t) => (
+                  <label key={t} className="flex cursor-pointer items-center gap-2">
+                    <input
+                      type="radio"
+                      value={t}
+                      className="h-4 w-4 accent-brand"
+                      {...register("type")}
+                    />
+                    <span className="text-sm">{TYPE_LABELS[t]}</span>
+                  </label>
+                ))}
+              </div>
+              {errors.type && (
+                <p className="text-sm text-destructive">{errors.type.message}</p>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="exp-value">Valor (R$)</Label>
@@ -136,7 +229,7 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
                 <Label htmlFor="exp-date">Data</Label>
                 <DatePicker
                   id="exp-date"
-                  value={date}
+                  value={date ?? ""}
                   onChange={(nextDate) =>
                     setValue("date", nextDate, {
                       shouldValidate: true,
@@ -149,6 +242,42 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
                 )}
               </div>
             </div>
+
+            {isInstallment && (
+              <div className="space-y-1.5">
+                <Label htmlFor="exp-period">Período do parcelamento</Label>
+                <MonthRangePicker
+                  id="exp-period"
+                  start={installmentStartsAt}
+                  end={installmentEndsAt}
+                  onChange={({ start, end }) => {
+                    setValue("installmentStartsAt", start, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                    setValue("installmentEndsAt", end, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                  }}
+                />
+                {(errors.installmentStartsAt || errors.installmentEndsAt) && (
+                  <p className="text-sm text-destructive">
+                    {errors.installmentEndsAt?.message ??
+                      errors.installmentStartsAt?.message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {isInstallment && months > 0 && installmentPreview != null && (
+              <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                {months} {months === 1 ? "parcela" : "parcelas"} de{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  {formatCurrency(installmentPreview)}
+                </span>
+              </p>
+            )}
 
             <div className="space-y-1.5">
               <Label htmlFor="exp-description">Descrição</Label>
@@ -176,25 +305,6 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <Label>Tipo</Label>
-              <div className="flex gap-4 pt-0.5">
-                {(["fixo", "variavel"] as Expense["type"][]).map((t) => (
-                  <label key={t} className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      value={t}
-                      className="h-4 w-4 accent-brand"
-                      {...register("type")}
-                    />
-                    <span className="text-sm">{t === "fixo" ? "Fixa" : "Variável"}</span>
-                  </label>
-                ))}
-              </div>
-              {errors.type && (
-                <p className="text-sm text-destructive">{errors.type.message}</p>
-              )}
-            </div>
           </div>
 
           <DialogFooter>

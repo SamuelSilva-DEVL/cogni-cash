@@ -14,9 +14,12 @@ export interface Expense {
   id: string
   value: number
   category: 'alimentacao' | 'transporte' | 'moradia' | 'saude' | 'educacao' | 'lazer' | 'assinatura' | 'outros'
-  type: 'fixo' | 'variavel'
+  type: 'fixo' | 'variavel' | 'parcelado'
   date: string
   description: string
+  installmentStartsAt: string | null
+  installmentEndsAt: string | null
+  installmentAmount: number | null
 }
 
 export interface Receipt {

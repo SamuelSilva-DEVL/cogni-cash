@@ -134,6 +134,7 @@ enum transactionType {
 enum expenseKind {
   FIXED
   VARIABLE
+  INSTALLMENT
 }
 
 enum incomeRecurrence {
@@ -153,6 +154,10 @@ model Transaction {
   expenseKind expenseKind?      @map("expense_kind")
   recurrence  incomeRecurrence?
   source      String?
+
+  installmentStartsAt DateTime? @map("installment_starts_at")
+  installmentEndsAt   DateTime? @map("installment_ends_at")
+  installmentAmount   Decimal?  @map("installment_amount") @db.Decimal(10, 2)
 
   accountId String  @map("account_id")
   account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)

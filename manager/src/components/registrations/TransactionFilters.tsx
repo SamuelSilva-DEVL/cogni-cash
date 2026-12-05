@@ -173,6 +173,7 @@ export function TransactionFilters({
                     <SelectItem value={ALL_VALUE}>Todos os tipos</SelectItem>
                     <SelectItem value="fixo">Fixa</SelectItem>
                     <SelectItem value="variavel">Variável</SelectItem>
+                    <SelectItem value="parcelado">Parcelada</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

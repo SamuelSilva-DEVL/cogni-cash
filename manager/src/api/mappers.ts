@@ -40,14 +40,32 @@ export function mapApiGoalToGoal(apiGoal: ApiGoal): Goal {
   }
 }
 
+function mapExpenseKind(
+  expenseKind: ApiTransaction["expenseKind"],
+): Expense["type"] {
+  if (expenseKind === "FIXED") return "fixo"
+  if (expenseKind === "INSTALLMENT") return "parcelado"
+  return "variavel"
+}
+
 export function mapTransactionToExpense(transaction: ApiTransaction): Expense {
   return {
     id: transaction.id,
     value: Number(transaction.amount),
     category: normalizeCategoryName(transaction.categoryName),
-    type: transaction.expenseKind === "FIXED" ? "fixo" : "variavel",
+    type: mapExpenseKind(transaction.expenseKind),
     date: transaction.date.split("T")[0],
     description: transaction.description,
+    installmentStartsAt: transaction.installmentStartsAt
+      ? transaction.installmentStartsAt.split("T")[0]
+      : null,
+    installmentEndsAt: transaction.installmentEndsAt
+      ? transaction.installmentEndsAt.split("T")[0]
+      : null,
+    installmentAmount:
+      transaction.installmentAmount != null
+        ? Number(transaction.installmentAmount)
+        : null,
   }
 }
 

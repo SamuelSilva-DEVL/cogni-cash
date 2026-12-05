@@ -1279,6 +1279,9 @@ export const TransactionScalarFieldEnum = {
   expenseKind: 'expenseKind',
   recurrence: 'recurrence',
   source: 'source',
+  installmentStartsAt: 'installmentStartsAt',
+  installmentEndsAt: 'installmentEndsAt',
+  installmentAmount: 'installmentAmount',
   accountId: 'accountId',
   categoryId: 'categoryId',
   createdBy: 'createdBy'

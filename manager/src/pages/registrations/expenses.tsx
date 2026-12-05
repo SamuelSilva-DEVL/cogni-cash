@@ -16,6 +16,20 @@ import { CATEGORY_LABELS } from "@/src/lib/mockData"
 import { Expense } from "@/src/types"
 import { Plus } from "lucide-react"
 
+const TYPE_LABELS: Record<Expense["type"], string> = {
+  fixo: "Fixa",
+  variavel: "Variável",
+  parcelado: "Parcelada",
+}
+
+function dashOrDate(value: string | null) {
+  return value ? formatDate(value) : "-"
+}
+
+function dashOrCurrency(value: number | null) {
+  return value != null ? formatCurrency(value) : "-"
+}
+
 const columns: ColumnDef<Expense>[] = [
   {
     accessorKey: "description",
@@ -35,7 +49,7 @@ const columns: ColumnDef<Expense>[] = [
     accessorKey: "type",
     header: "Tipo",
     filterFn: "equals",
-    cell: ({ getValue }) => (getValue<string>() === "fixo" ? "Fixa" : "Variável"),
+    cell: ({ getValue }) => TYPE_LABELS[getValue<Expense["type"]>()] ?? getValue<string>(),
   },
   {
     accessorKey: "date",
@@ -43,6 +57,28 @@ const columns: ColumnDef<Expense>[] = [
     filterFn: "dateRange" as never,
     enableSorting: true,
     cell: ({ getValue }) => formatDate(getValue<string>()),
+  },
+  {
+    accessorKey: "installmentStartsAt",
+    header: "Data início",
+    enableSorting: false,
+    cell: ({ getValue }) => dashOrDate(getValue<string | null>()),
+  },
+  {
+    accessorKey: "installmentEndsAt",
+    header: "Data final",
+    enableSorting: false,
+    cell: ({ getValue }) => dashOrDate(getValue<string | null>()),
+  },
+  {
+    accessorKey: "installmentAmount",
+    header: "Valor parcela",
+    enableSorting: false,
+    cell: ({ getValue }) => (
+      <span className="font-mono tabular-nums">
+        {dashOrCurrency(getValue<number | null>())}
+      </span>
+    ),
   },
   {
     accessorKey: "value",

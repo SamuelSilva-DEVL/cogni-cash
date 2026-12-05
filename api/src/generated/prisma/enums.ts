@@ -37,7 +37,8 @@ export type transactionType = (typeof transactionType)[keyof typeof transactionT
 
 export const expenseKind = {
   FIXED: 'FIXED',
-  VARIABLE: 'VARIABLE'
+  VARIABLE: 'VARIABLE',
+  INSTALLMENT: 'INSTALLMENT'
 } as const
 
 export type expenseKind = (typeof expenseKind)[keyof typeof expenseKind]

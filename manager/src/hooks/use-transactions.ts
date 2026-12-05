@@ -12,6 +12,7 @@ import {
 } from "@/src/api/mappers"
 import { CreateTransactionInput } from "@/src/api/types"
 import { Expense, Receipt, Subscription } from "@/src/types"
+import { toMonthStartDate } from "@/src/lib/installment"
 import { CATEGORY_LABELS } from "@/src/lib/mockData"
 import { useAuth } from "@/src/contexts/authContext"
 
@@ -69,18 +70,36 @@ export function useSubscriptions(page = 1) {
   })
 }
 
+function mapExpenseKindToApi(
+  type: Expense["type"],
+): CreateTransactionInput["expenseKind"] {
+  if (type === "fixo") return "FIXED"
+  if (type === "parcelado") return "INSTALLMENT"
+  return "VARIABLE"
+}
+
 export function useCreateExpense() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (expense: Omit<Expense, "id">) => {
+      const isInstallment = expense.type === "parcelado"
+
       const input: CreateTransactionInput = {
         description: expense.description,
         amount: expense.value,
         date: toIsoDateTime(expense.date),
         type: "EXPENSE",
-        expenseKind: expense.type === "fixo" ? "FIXED" : "VARIABLE",
+        expenseKind: mapExpenseKindToApi(expense.type),
         categoryName: CATEGORY_LABELS[expense.category] ?? expense.category,
+        ...(isInstallment &&
+        expense.installmentStartsAt &&
+        expense.installmentEndsAt
+          ? {
+              installmentStartsAt: toIsoDateTime(toMonthStartDate(expense.installmentStartsAt)),
+              installmentEndsAt: toIsoDateTime(toMonthStartDate(expense.installmentEndsAt)),
+            }
+          : {}),
       }
       return createTransaction(input)
     },
