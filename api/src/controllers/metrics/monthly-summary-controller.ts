@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Post, UseGuards } from "@nestjs/common";
+import { Controller, Get, UseGuards } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { READ_ROLES } from "@/auth/account-member-role";
 import { CurrentUser } from "@/auth/current-user-decorator";
@@ -6,11 +6,9 @@ import { JwtAuthGuard } from "@/auth/jwt-auth.guard";
 import { type UserPayload } from "@/auth/jwt.strategy";
 import { RequireRoles } from "@/auth/require-roles.decorator";
 import { RolesGuard } from "@/auth/roles.guard";
-import { PrismaService } from "@/prisma/prisma.service";
 import { AccountContextService } from "@/services/account-context.service";
-import { GetCurrentMonthDataService } from "@/services/metrics/get-current-month-data";
-import { SnapshotService } from "@/services/metrics/snapshot.service";
-import { Cron } from "@nestjs/schedule";
+import { GetMonthDataService } from "@/services/metrics/get-month-data";
+import { getCurrentMonthDateRange, getPreviousMonthDateRange } from "@/utils/timezone-date";
 
 const calculateMetric = (previous: number, current: number) => {
   if (previous === 0) return 0;
@@ -28,37 +26,9 @@ const metricLabel = (value: number) => {
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class MonthlySummaryController {
   constructor(
-    private prisma: PrismaService,
     private accountContext: AccountContextService,
-    private currentMonthData: GetCurrentMonthDataService,
+    private monthData: GetMonthDataService,
   ) {}
-
-  @Post('/create-monthly-summary')
-  @ApiOperation({ summary: "Create monthly summary - Teste service job" })
-  @HttpCode(200)
-  @ApiResponse({ status: 200, description: "Snapshot do mês criado com sucesso" })
-  async createMonthlySummary(@CurrentUser() user: UserPayload) {
-    const account = await this.accountContext.resolve(user);
-    const accountId = account.accountId;
-    const accountMemberId = account.membershipId;
-
-    const snapshotService = new SnapshotService(this.prisma);
-    await snapshotService.createSnapshot(accountId, accountMemberId);
-
-    return {
-      message: "Snapshot do mês criado com sucesso",
-    };
-  }
-
-  @Cron('0 0 1 * *', {timeZone: 'America/Sao_Paulo', name: 'Criar snapshot do mês'})
-  async createMonthlySummaryCron(@CurrentUser() user: UserPayload) {
-    const account = await this.accountContext.resolve(user);
-    const accountId = account.accountId;
-    const accountMemberId = account.membershipId;
-
-    const snapshotService = new SnapshotService(this.prisma);
-    await snapshotService.createSnapshot(accountId, accountMemberId);
-  }
 
   @Get("/monthly-summary")
   @ApiOperation({ summary: "Get monthly summary" })
@@ -67,32 +37,32 @@ export class MonthlySummaryController {
   async gerMonthlySummary(@CurrentUser() user: UserPayload) {
     const account = await this.accountContext.resolve(user);
     const accountId = account.accountId;
-    const accountMemberId = account.membershipId;
 
-    const snapshots = await this.prisma.snapshot.findUnique({
-      where: {
-        accountMemberId,
-      }
-    });
+    const [currentMonthData, previousMonthData] = await Promise.all([
+      this.monthData.getMonthData(accountId, getCurrentMonthDateRange()),
+      this.monthData.getMonthData(accountId, getPreviousMonthDateRange()),
+    ]);
 
-    const currentMonthData = await this.currentMonthData.getCurrentMonthData(accountId);
-
-    const totalVariableExpensesSnapshot = Number(snapshots?.totalVariableExpenses ?? 0);
-    const metricVariableExpenses = calculateMetric(totalVariableExpensesSnapshot, currentMonthData.totalVariableExpenses);
-    const totalFixedExpensesSnapshot = Number(snapshots?.totalFixedExpenses ?? 0);
-    const metricFixedExpenses = calculateMetric(totalFixedExpensesSnapshot, currentMonthData.totalFixedExpenses);
-    const totalIncomesSnapshot = Number(snapshots?.totalIncomes ?? 0);
-    const metricIncomes = calculateMetric(totalIncomesSnapshot, currentMonthData.totalIncomes);
-    const totalSubscriptionsSnapshot = Number(snapshots?.totalSubscriptions ?? 0);
+    const metricVariableExpenses = calculateMetric(
+      previousMonthData.totalVariableExpenses,
+      currentMonthData.totalVariableExpenses,
+    );
+    const metricFixedExpenses = calculateMetric(
+      previousMonthData.totalFixedExpenses,
+      currentMonthData.totalFixedExpenses,
+    );
+    const metricIncomes = calculateMetric(
+      previousMonthData.totalIncomes,
+      currentMonthData.totalIncomes,
+    );
     const metricSubscriptions = calculateMetric(
-      totalSubscriptionsSnapshot,
+      previousMonthData.totalSubscriptions,
       currentMonthData.totalSubscriptions,
     );
-
-    const totalRestSnapshot =
-      totalIncomesSnapshot -
-      (totalVariableExpensesSnapshot + totalFixedExpensesSnapshot + totalSubscriptionsSnapshot);
-    const metricRest = calculateMetric(totalRestSnapshot, currentMonthData.totalRest);
+    const metricRest = calculateMetric(
+      previousMonthData.totalRest,
+      currentMonthData.totalRest,
+    );
 
     return {
       variableExpenses: {

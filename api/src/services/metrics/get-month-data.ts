@@ -1,14 +1,14 @@
 import { PrismaService } from "@/prisma/prisma.service";
 import { isInstallmentActiveInMonth } from "@/utils/installment";
-import { getCurrentMonthDateRange } from "@/utils/timezone-date";
+import { type MonthDateRange } from "@/utils/timezone-date";
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
-export class GetCurrentMonthDataService {
+export class GetMonthDataService {
   constructor(private prisma: PrismaService) {}
 
-  async getCurrentMonthData(accountId: string) {
-    const { year, month, periodStart, periodEnd } = getCurrentMonthDateRange();
+  async getMonthData(accountId: string, range: MonthDateRange) {
+    const { year, month, periodStart, periodEnd } = range;
 
     const [
       totalVariableExpenses,

@@ -1,132 +1,67 @@
+import { Injectable, Logger } from "@nestjs/common"
+import { Cron } from "@nestjs/schedule"
 import { PrismaService } from "@/prisma/prisma.service"
-import { isInstallmentActiveInMonth } from "@/utils/installment"
+import { GetMonthDataService } from "@/services/metrics/get-month-data"
 import { getPreviousMonthDateRange } from "@/utils/timezone-date"
-import { Injectable } from "@nestjs/common"
 
 @Injectable()
 export class SnapshotService {
-  constructor(private prisma: PrismaService) {}
+  private readonly logger = new Logger(SnapshotService.name)
 
-  async createSnapshot(accountId: string, accountMemberId: string) {
-    const { year, month, periodStart, periodEnd } = getPreviousMonthDateRange()
+  constructor(
+    private prisma: PrismaService,
+    private monthData: GetMonthDataService,
+  ) {}
 
-    const [
-      totalVariableExpenses,
-      totalFixedExpenses,
-      totalSubscriptions,
-      totalIncomes,
-      installments,
-    ] =
-      await Promise.all([
-        this.prisma.transaction.aggregate({
-          where: {
-            accountId,
-            type: "EXPENSE",
-            expenseKind: "VARIABLE",
-            date: {
-              gte: periodStart,
-              lte: periodEnd,
-            },
-          },
-          _sum: { amount: true },
-          _count: { _all: true },
-        }),
-        this.prisma.transaction.aggregate({
-          where: {
-            accountId,
-            type: "EXPENSE",
-            expenseKind: "FIXED",
-            date: {
-              gte: periodStart,
-              lte: periodEnd,
-            },
-          },
-          _sum: { amount: true },
-          _count: { _all: true },
-        }),
-        this.prisma.transaction.aggregate({
-          where: {
-            accountId,
-            type: "SUBSCRIPTION",
-            date: {
-              gte: periodStart,
-              lte: periodEnd,
-            },
-          },
-          _sum: { amount: true },
-          _count: { _all: true },
-        }),
-        this.prisma.transaction.aggregate({
-          where: {
-            accountId,
-            type: "INCOME",
-            date: {
-              gte: periodStart,
-              lte: periodEnd,
-            },
-          },
-          _sum: { amount: true },
-          _count: { _all: true },
-        }),
-        this.prisma.transaction.findMany({
-          where: {
-            accountId,
-            type: "EXPENSE",
-            expenseKind: "INSTALLMENT",
-            installmentStartsAt: { not: null },
-            installmentEndsAt: { not: null },
-            installmentAmount: { not: null },
-          },
-          select: {
-            installmentStartsAt: true,
-            installmentEndsAt: true,
-            installmentAmount: true,
-          },
-        }),
-      ])
-
-    const installmentTotal = installments.reduce((sum, txn) => {
-      if (
-        !txn.installmentStartsAt ||
-        !txn.installmentEndsAt ||
-        txn.installmentAmount == null
-      ) {
-        return sum
-      }
-
-      if (
-        !isInstallmentActiveInMonth(
-          txn.installmentStartsAt,
-          txn.installmentEndsAt,
-          year,
-          month,
-        )
-      ) {
-        return sum
-      }
-
-      return sum + Number(txn.installmentAmount)
-    }, 0)
-
-    const totals = {
-      month,
-      year,
-      totalVariableExpenses: totalVariableExpenses._sum.amount ?? 0,
-      totalFixedExpenses:
-        Number(totalFixedExpenses._sum.amount ?? 0) + installmentTotal,
-      totalSubscriptions: totalSubscriptions._sum.amount ?? 0,
-      totalIncomes: totalIncomes._sum.amount ?? 0,
-    }
-
-    const snapshot = await this.prisma.snapshot.upsert({
-      where: { accountMemberId },
-      create: {
-        accountMemberId,
-        ...totals,
-      },
-      update: totals,
+  @Cron("0 0 1 * *", {
+    timeZone: "America/Sao_Paulo",
+    name: "Criar snapshot do mês",
+  })
+  async createMonthlySnapshots() {
+    const members = await this.prisma.accountMember.findMany({
+      select: { id: true, accountId: true },
     })
 
-    return snapshot
+    const membersByAccount = new Map<string, string[]>()
+    for (const member of members) {
+      const memberIds = membersByAccount.get(member.accountId) ?? []
+      memberIds.push(member.id)
+      membersByAccount.set(member.accountId, memberIds)
+    }
+
+    const range = getPreviousMonthDateRange()
+
+    for (const [accountId, memberIds] of membersByAccount) {
+      try {
+        const totals = await this.monthData.getMonthData(accountId, range)
+        const snapshot = {
+          month: range.month,
+          year: range.year,
+          totalVariableExpenses: totals.totalVariableExpenses,
+          totalFixedExpenses: totals.totalFixedExpenses,
+          totalSubscriptions: totals.totalSubscriptions,
+          totalIncomes: totals.totalIncomes,
+        }
+
+        await Promise.all(
+          memberIds.map((accountMemberId) =>
+            this.prisma.snapshot.upsert({
+              where: { accountMemberId },
+              create: { accountMemberId, ...snapshot },
+              update: snapshot,
+            }),
+          ),
+        )
+      } catch (error) {
+        this.logger.error(
+          `Falha ao criar snapshot da conta ${accountId}`,
+          error instanceof Error ? error.stack : String(error),
+        )
+      }
+    }
+
+    this.logger.log(
+      `Snapshots de ${range.month}/${range.year} processados para ${members.length} membros`,
+    )
   }
 }

@@ -31,8 +31,8 @@ import { AnalystService } from "./services/analyst/analyst.service"
 import { BudgetQueryService } from "./services/budget-query.service"
 import { RolesGuard } from "./auth/roles.guard"
 import { ScheduleModule } from "@nestjs/schedule"
+import { GetMonthDataService } from "./services/metrics/get-month-data"
 import { SnapshotService } from "./services/metrics/snapshot.service"
-import { GetCurrentMonthDataService } from "./services/metrics/get-current-month-data"
 import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-controller"
 
 @Module({
@@ -74,8 +74,8 @@ import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-
     RolesGuard,
     AnalystLlmClient,
     AnalystService,
+    GetMonthDataService,
     SnapshotService,
-    GetCurrentMonthDataService,
   ],
 })
 export class AppModule {}
