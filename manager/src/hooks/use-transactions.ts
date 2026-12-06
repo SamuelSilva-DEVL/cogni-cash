@@ -3,6 +3,7 @@ import { queryKeys } from "@/src/api/query-keys"
 import {
   fetchTransactions,
   createTransaction,
+  updateTransaction,
   deleteTransaction,
 } from "@/src/api/services/finance"
 import {
@@ -79,18 +80,64 @@ function mapExpenseKindToApi(
   return "VARIABLE"
 }
 
+function toExpenseInput(expense: Omit<Expense, "id">): CreateTransactionInput {
+  const isInstallment = expense.type === "parcelado"
+
+  return {
+    description: expense.description,
+    amount: expense.value,
+    date: toIsoDateTime(expense.date),
+    type: "EXPENSE",
+    expenseKind: mapExpenseKindToApi(expense.type),
+    categoryName: CATEGORY_LABELS[expense.category] ?? expense.category,
+    ...(isInstallment &&
+    expense.installmentStartsAt &&
+    expense.installmentEndsAt
+      ? {
+          installmentStartsAt: toIsoDateTime(toMonthStartDate(expense.installmentStartsAt)),
+          installmentEndsAt: toIsoDateTime(toMonthStartDate(expense.installmentEndsAt)),
+        }
+      : {}),
+  }
+}
+
+function toSubscriptionInput(
+  subscription: Omit<Subscription, "id" | "category">,
+): CreateTransactionInput {
+  return {
+    description: subscription.description,
+    amount: subscription.value,
+    date: toIsoDateTime(subscription.date),
+    type: "SUBSCRIPTION",
+    categoryName: CATEGORY_LABELS.assinatura,
+  }
+}
+
+function toReceiptInput(receipt: Omit<Receipt, "id">): CreateTransactionInput {
+  return {
+    description: receipt.origin,
+    amount: receipt.value,
+    date: toIsoDateTime(receipt.date),
+    type: "INCOME",
+    recurrence: receipt.recurrence === "mensal" ? "MONTHLY" : "ONCE",
+    source: receipt.origin,
+  }
+}
+
+function invalidateTransactionQueries(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
+  queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all })
+  queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
+  queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
+  queryClient.invalidateQueries({ queryKey: ["analyst-snapshot"] })
+}
+
 export function useDeleteTransaction() {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (id: string) => deleteTransaction(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
-      queryClient.invalidateQueries({ queryKey: ["analyst-snapshot"] })
-    },
+    onSuccess: () => invalidateTransactionQueries(queryClient),
   })
 }
 
@@ -98,33 +145,18 @@ export function useCreateExpense() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (expense: Omit<Expense, "id">) => {
-      const isInstallment = expense.type === "parcelado"
+    mutationFn: (expense: Omit<Expense, "id">) => createTransaction(toExpenseInput(expense)),
+    onSuccess: () => invalidateTransactionQueries(queryClient),
+  })
+}
 
-      const input: CreateTransactionInput = {
-        description: expense.description,
-        amount: expense.value,
-        date: toIsoDateTime(expense.date),
-        type: "EXPENSE",
-        expenseKind: mapExpenseKindToApi(expense.type),
-        categoryName: CATEGORY_LABELS[expense.category] ?? expense.category,
-        ...(isInstallment &&
-        expense.installmentStartsAt &&
-        expense.installmentEndsAt
-          ? {
-              installmentStartsAt: toIsoDateTime(toMonthStartDate(expense.installmentStartsAt)),
-              installmentEndsAt: toIsoDateTime(toMonthStartDate(expense.installmentEndsAt)),
-            }
-          : {}),
-      }
-      return createTransaction(input)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
-    },
+export function useUpdateExpense() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (expense: Expense) =>
+      updateTransaction(expense.id, toExpenseInput(expense)),
+    onSuccess: () => invalidateTransactionQueries(queryClient),
   })
 }
 
@@ -132,21 +164,19 @@ export function useCreateSubscription() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (subscription: Omit<Subscription, "id" | "category">) => {
-      const input: CreateTransactionInput = {
-        description: subscription.description,
-        amount: subscription.value,
-        date: toIsoDateTime(subscription.date),
-        type: "SUBSCRIPTION",
-        categoryName: CATEGORY_LABELS.assinatura,
-      }
-      return createTransaction(input)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
-    },
+    mutationFn: (subscription: Omit<Subscription, "id" | "category">) =>
+      createTransaction(toSubscriptionInput(subscription)),
+    onSuccess: () => invalidateTransactionQueries(queryClient),
+  })
+}
+
+export function useUpdateSubscription() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (subscription: Subscription) =>
+      updateTransaction(subscription.id, toSubscriptionInput(subscription)),
+    onSuccess: () => invalidateTransactionQueries(queryClient),
   })
 }
 
@@ -154,20 +184,17 @@ export function useCreateReceipt() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (receipt: Omit<Receipt, "id">) => {
-      const input: CreateTransactionInput = {
-        description: receipt.origin,
-        amount: receipt.value,
-        date: toIsoDateTime(receipt.date),
-        type: "INCOME",
-        recurrence: receipt.recurrence === "mensal" ? "MONTHLY" : "ONCE",
-        source: receipt.origin,
-      }
-      return createTransaction(input)
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
-    },
+    mutationFn: (receipt: Omit<Receipt, "id">) => createTransaction(toReceiptInput(receipt)),
+    onSuccess: () => invalidateTransactionQueries(queryClient),
+  })
+}
+
+export function useUpdateReceipt() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (receipt: Receipt) =>
+      updateTransaction(receipt.id, toReceiptInput(receipt)),
+    onSuccess: () => invalidateTransactionQueries(queryClient),
   })
 }

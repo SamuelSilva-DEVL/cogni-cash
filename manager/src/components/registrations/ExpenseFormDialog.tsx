@@ -17,8 +17,9 @@ import { FieldSelect } from "@/src/components/ui/field-select"
 import { Label } from "@/src/components/ui/label"
 import { DatePicker } from "@/src/components/ui/date-picker"
 import { MonthRangePicker } from "@/src/components/ui/month-range-picker"
-import { useCreateExpense } from "@/src/hooks/use-transactions"
+import { useCreateExpense, useUpdateExpense } from "@/src/hooks/use-transactions"
 import {
+  formatCurrencyFromNumber,
   formatCurrencyInput,
   isPositiveCurrency,
   parseCurrencyInput,
@@ -34,6 +35,8 @@ import { Expense } from "@/src/types"
 interface ExpenseFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  mode?: "create" | "edit"
+  expense?: Expense
 }
 
 const expenseSchema = z
@@ -99,8 +102,36 @@ const TYPE_LABELS: Record<Expense["type"], string> = {
   parcelado: "Parcelada",
 }
 
-export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps) {
+function expenseToFormValues(expense?: Expense): ExpenseSchema {
+  if (!expense) {
+    return {
+      ...DEFAULT_VALUES,
+      date: today(),
+      installmentStartsAt: today(),
+      installmentEndsAt: today(),
+    }
+  }
+
+  return {
+    value: formatCurrencyFromNumber(expense.value),
+    category: expense.category,
+    type: expense.type,
+    date: expense.date,
+    installmentStartsAt: expense.installmentStartsAt ?? today(),
+    installmentEndsAt: expense.installmentEndsAt ?? today(),
+    description: expense.description,
+  }
+}
+
+export function ExpenseFormDialog({
+  open,
+  onOpenChange,
+  mode = "create",
+  expense,
+}: ExpenseFormDialogProps) {
   const createExpense = useCreateExpense()
+  const updateExpense = useUpdateExpense()
+  const isSaving = createExpense.isPending || updateExpense.isPending
 
   const {
     register,
@@ -136,41 +167,48 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
 
   useEffect(() => {
     if (open) {
-      reset({
-        ...DEFAULT_VALUES,
-        date: today(),
-        installmentStartsAt: today(),
-        installmentEndsAt: today(),
-      })
+      reset(expenseToFormValues(mode === "edit" ? expense : undefined))
     }
-  }, [open, reset])
+  }, [open, mode, expense, reset])
 
   const onSubmit = async (data: ExpenseSchema) => {
+    const isParcelado = data.type === "parcelado"
+    const payload = {
+      value: parseCurrencyInput(data.value),
+      category: data.category as Expense["category"],
+      type: data.type,
+      date: data.date,
+      description: data.description,
+      installmentStartsAt: isParcelado ? (data.installmentStartsAt ?? null) : null,
+      installmentEndsAt: isParcelado ? (data.installmentEndsAt ?? null) : null,
+      installmentAmount: null,
+    }
+
     try {
-      const isParcelado = data.type === "parcelado"
-      await createExpense.mutateAsync({
-        value: parseCurrencyInput(data.value),
-        category: data.category as Expense["category"],
-        type: data.type,
-        date: data.date,
-        description: data.description,
-        installmentStartsAt: isParcelado ? (data.installmentStartsAt ?? null) : null,
-        installmentEndsAt: isParcelado ? (data.installmentEndsAt ?? null) : null,
-        installmentAmount: null,
-      })
+      if (mode === "edit") {
+        if (!expense) return
+
+        await updateExpense.mutateAsync({ id: expense.id, ...payload })
+        toast.success("Despesa atualizada", {
+          description: "As alterações já estão no seu histórico.",
+        })
+        onOpenChange(false)
+        return
+      }
+
+      await createExpense.mutateAsync(payload)
       toast.success("Despesa registrada", { description: "Já está no seu histórico." })
-      reset({
-        ...DEFAULT_VALUES,
-        date: today(),
-        installmentStartsAt: today(),
-        installmentEndsAt: today(),
-      })
+      reset(expenseToFormValues())
       onOpenChange(false)
     } catch (err) {
+      const fallback =
+        mode === "edit"
+          ? "Não foi possível atualizar a despesa."
+          : "Não foi possível registrar a despesa."
       toast.error(
         isAxiosError(err)
-          ? ((err.response?.data?.message as string | undefined) ?? "Não foi possível registrar a despesa.")
-          : "Não foi possível registrar a despesa.",
+          ? ((err.response?.data?.message as string | undefined) ?? fallback)
+          : fallback,
       )
     }
   }
@@ -179,7 +217,9 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">Nova despesa</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">
+            {mode === "edit" ? "Editar despesa" : "Nova despesa"}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -311,8 +351,14 @@ export function ExpenseFormDialog({ open, onOpenChange }: ExpenseFormDialogProps
             <Button type="button" variant="cancel" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button type="submit" variant="soft" disabled={createExpense.isPending} className="min-w-[120px]">
-              {createExpense.isPending ? "Registrando..." : "Registrar despesa"}
+            <Button type="submit" variant="soft" disabled={isSaving} className="min-w-[120px]">
+              {mode === "edit"
+                ? isSaving
+                  ? "Salvando..."
+                  : "Salvar alterações"
+                : isSaving
+                  ? "Registrando..."
+                  : "Registrar despesa"}
             </Button>
           </DialogFooter>
         </form>

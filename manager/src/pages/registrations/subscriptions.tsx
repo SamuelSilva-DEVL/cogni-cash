@@ -17,7 +17,10 @@ import { CATEGORY_LABELS } from "@/src/lib/mockData"
 import { Subscription } from "@/src/types"
 import { Plus } from "lucide-react"
 
-const columns: ColumnDef<Subscription>[] = [
+function buildColumns(
+  onEdit: (subscription: Subscription) => void,
+): ColumnDef<Subscription>[] {
+  return [
   {
     accessorKey: "description",
     header: "Descrição",
@@ -50,8 +53,12 @@ const columns: ColumnDef<Subscription>[] = [
       </span>
     ),
   },
-  deleteTransactionColumn<Subscription>((subscription) => subscription.description),
-]
+  deleteTransactionColumn<Subscription>(
+    (subscription) => subscription.description,
+    onEdit,
+  ),
+  ]
+}
 
 function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {
   const next: ColumnFiltersState = []
@@ -77,6 +84,8 @@ export default function SubscriptionsPage() {
   const subscriptions = data?.subscriptions ?? []
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null)
+  const columns = useMemo(() => buildColumns(setEditingSubscription), [])
   const [filters, setFilters] = useState<TransactionFilterValues>(
     EMPTY_TRANSACTION_FILTERS,
   )
@@ -116,6 +125,14 @@ export default function SubscriptionsPage() {
       </div>
 
       <SubscriptionFormDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <SubscriptionFormDialog
+        open={editingSubscription != null}
+        onOpenChange={(open) => {
+          if (!open) setEditingSubscription(null)
+        }}
+        mode="edit"
+        subscription={editingSubscription ?? undefined}
+      />
     </>
   )
 }

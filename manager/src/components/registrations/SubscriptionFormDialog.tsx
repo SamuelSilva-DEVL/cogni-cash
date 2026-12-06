@@ -15,16 +15,20 @@ import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Label } from "@/src/components/ui/label"
 import { DatePicker } from "@/src/components/ui/date-picker"
-import { useCreateSubscription } from "@/src/hooks/use-transactions"
+import { useCreateSubscription, useUpdateSubscription } from "@/src/hooks/use-transactions"
 import {
+  formatCurrencyFromNumber,
   formatCurrencyInput,
   isPositiveCurrency,
   parseCurrencyInput,
 } from "@/src/lib/currency"
+import { Subscription } from "@/src/types"
 
 interface SubscriptionFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  mode?: "create" | "edit"
+  subscription?: Subscription
 }
 
 const subscriptionSchema = z.object({
@@ -44,8 +48,30 @@ const DEFAULT_VALUES: SubscriptionSchema = {
   description: "",
 }
 
-export function SubscriptionFormDialog({ open, onOpenChange }: SubscriptionFormDialogProps) {
+function subscriptionToFormValues(subscription?: Subscription): SubscriptionSchema {
+  if (!subscription) {
+    return {
+      ...DEFAULT_VALUES,
+      date: new Date().toISOString().split("T")[0],
+    }
+  }
+
+  return {
+    value: formatCurrencyFromNumber(subscription.value),
+    date: subscription.date,
+    description: subscription.description,
+  }
+}
+
+export function SubscriptionFormDialog({
+  open,
+  onOpenChange,
+  mode = "create",
+  subscription,
+}: SubscriptionFormDialogProps) {
   const createSubscription = useCreateSubscription()
+  const updateSubscription = useUpdateSubscription()
+  const isSaving = createSubscription.isPending || updateSubscription.isPending
 
   const {
     register,
@@ -64,31 +90,46 @@ export function SubscriptionFormDialog({ open, onOpenChange }: SubscriptionFormD
 
   useEffect(() => {
     if (open) {
-      reset({
-        ...DEFAULT_VALUES,
-        date: new Date().toISOString().split("T")[0],
-      })
+      reset(subscriptionToFormValues(mode === "edit" ? subscription : undefined))
     }
-  }, [open, reset])
+  }, [open, mode, subscription, reset])
 
   const onSubmit = async (data: SubscriptionSchema) => {
+    const payload = {
+      value: parseCurrencyInput(data.value),
+      date: data.date,
+      description: data.description,
+    }
+
     try {
-      await createSubscription.mutateAsync({
-        value: parseCurrencyInput(data.value),
-        date: data.date,
-        description: data.description,
-      })
+      if (mode === "edit") {
+        if (!subscription) return
+
+        await updateSubscription.mutateAsync({
+          id: subscription.id,
+          category: subscription.category,
+          ...payload,
+        })
+        toast.success("Assinatura atualizada", {
+          description: "As alterações já estão no seu histórico.",
+        })
+        onOpenChange(false)
+        return
+      }
+
+      await createSubscription.mutateAsync(payload)
       toast.success("Assinatura registrada", { description: "Já está no seu histórico." })
-      reset({
-        ...DEFAULT_VALUES,
-        date: new Date().toISOString().split("T")[0],
-      })
+      reset(subscriptionToFormValues())
       onOpenChange(false)
     } catch (err) {
+      const fallback =
+        mode === "edit"
+          ? "Não foi possível atualizar a assinatura."
+          : "Não foi possível registrar a assinatura."
       toast.error(
         isAxiosError(err)
-          ? ((err.response?.data?.message as string | undefined) ?? "Não foi possível registrar a assinatura.")
-          : "Não foi possível registrar a assinatura.",
+          ? ((err.response?.data?.message as string | undefined) ?? fallback)
+          : fallback,
       )
     }
   }
@@ -97,7 +138,9 @@ export function SubscriptionFormDialog({ open, onOpenChange }: SubscriptionFormD
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">Nova assinatura</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">
+            {mode === "edit" ? "Editar assinatura" : "Nova assinatura"}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -158,8 +201,14 @@ export function SubscriptionFormDialog({ open, onOpenChange }: SubscriptionFormD
             <Button type="button" variant="cancel" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button type="submit" variant="soft" disabled={createSubscription.isPending} className="min-w-[120px]">
-              {createSubscription.isPending ? "Registrando..." : "Registrar assinatura"}
+            <Button type="submit" variant="soft" disabled={isSaving} className="min-w-[120px]">
+              {mode === "edit"
+                ? isSaving
+                  ? "Salvando..."
+                  : "Salvar alterações"
+                : isSaving
+                  ? "Registrando..."
+                  : "Registrar assinatura"}
             </Button>
           </DialogFooter>
         </form>

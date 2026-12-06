@@ -16,7 +16,8 @@ import { formatCurrency, formatDate } from "@/src/lib/utils"
 import { Receipt } from "@/src/types"
 import { Plus } from "lucide-react"
 
-const columns: ColumnDef<Receipt>[] = [
+function buildColumns(onEdit: (receipt: Receipt) => void): ColumnDef<Receipt>[] {
+  return [
   {
     accessorKey: "origin",
     header: "Origem",
@@ -49,8 +50,9 @@ const columns: ColumnDef<Receipt>[] = [
       </span>
     ),
   },
-  deleteTransactionColumn<Receipt>((receipt) => receipt.origin),
-]
+  deleteTransactionColumn<Receipt>((receipt) => receipt.origin, onEdit),
+  ]
+}
 
 function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {
   const next: ColumnFiltersState = []
@@ -76,6 +78,8 @@ export default function ReceiptsPage() {
   const receipts = data?.receipts ?? []
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [editingReceipt, setEditingReceipt] = useState<Receipt | null>(null)
+  const columns = useMemo(() => buildColumns(setEditingReceipt), [])
   const [filters, setFilters] = useState<TransactionFilterValues>(
     EMPTY_TRANSACTION_FILTERS,
   )
@@ -115,6 +119,14 @@ export default function ReceiptsPage() {
       </div>
 
       <ReceiptFormDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <ReceiptFormDialog
+        open={editingReceipt != null}
+        onOpenChange={(open) => {
+          if (!open) setEditingReceipt(null)
+        }}
+        mode="edit"
+        receipt={editingReceipt ?? undefined}
+      />
     </>
   )
 }

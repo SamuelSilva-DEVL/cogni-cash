@@ -31,7 +31,8 @@ function dashOrCurrency(value: number | null) {
   return value != null ? formatCurrency(value) : "-"
 }
 
-const columns: ColumnDef<Expense>[] = [
+function buildColumns(onEdit: (expense: Expense) => void): ColumnDef<Expense>[] {
+  return [
   {
     accessorKey: "description",
     header: "Descrição",
@@ -92,8 +93,9 @@ const columns: ColumnDef<Expense>[] = [
       </span>
     ),
   },
-  deleteTransactionColumn<Expense>((expense) => expense.description),
-]
+  deleteTransactionColumn<Expense>((expense) => expense.description, onEdit),
+  ]
+}
 
 function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {
   const next: ColumnFiltersState = []
@@ -120,6 +122,8 @@ export default function ExpensesPage() {
   const expenses = data?.expenses ?? []
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
+  const columns = useMemo(() => buildColumns(setEditingExpense), [])
   const [filters, setFilters] = useState<TransactionFilterValues>(
     EMPTY_TRANSACTION_FILTERS,
   )
@@ -159,6 +163,14 @@ export default function ExpensesPage() {
       </div>
 
       <ExpenseFormDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <ExpenseFormDialog
+        open={editingExpense != null}
+        onOpenChange={(open) => {
+          if (!open) setEditingExpense(null)
+        }}
+        mode="edit"
+        expense={editingExpense ?? undefined}
+      />
     </>
   )
 }

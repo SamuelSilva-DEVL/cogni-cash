@@ -36,6 +36,7 @@ import { GetMonthDataService } from "./services/metrics/get-month-data"
 import { EnsureRecurringTransactionsService } from "./services/recurring/ensure-recurring-transactions.service"
 import { SnapshotService } from "./services/metrics/snapshot.service"
 import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-controller"
+import { UpdateTransactionController } from "./controllers/transaction/update-transaction.controller"
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-
     ManageGoalByIdController,
     CreateTransactionController,
     DeleteTransactionController,
+    UpdateTransactionController,
     FetchTransactionsByTypeController,
     CreateCategoryController,
     ListCategoriesController,

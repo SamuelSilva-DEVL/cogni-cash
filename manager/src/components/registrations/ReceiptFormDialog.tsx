@@ -16,8 +16,9 @@ import { Input } from "@/src/components/ui/input"
 import { FieldSelect } from "@/src/components/ui/field-select"
 import { Label } from "@/src/components/ui/label"
 import { DatePicker } from "@/src/components/ui/date-picker"
-import { useCreateReceipt } from "@/src/hooks/use-transactions"
+import { useCreateReceipt, useUpdateReceipt } from "@/src/hooks/use-transactions"
 import {
+  formatCurrencyFromNumber,
   formatCurrencyInput,
   isPositiveCurrency,
   parseCurrencyInput,
@@ -27,6 +28,8 @@ import { Receipt } from "@/src/types"
 interface ReceiptFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  mode?: "create" | "edit"
+  receipt?: Receipt
 }
 
 const receiptSchema = z.object({
@@ -48,8 +51,31 @@ const DEFAULT_VALUES: ReceiptSchema = {
   recurrence: "unico",
 }
 
-export function ReceiptFormDialog({ open, onOpenChange }: ReceiptFormDialogProps) {
+function receiptToFormValues(receipt?: Receipt): ReceiptSchema {
+  if (!receipt) {
+    return {
+      ...DEFAULT_VALUES,
+      date: new Date().toISOString().split("T")[0],
+    }
+  }
+
+  return {
+    value: formatCurrencyFromNumber(receipt.value),
+    origin: receipt.origin,
+    date: receipt.date,
+    recurrence: receipt.recurrence,
+  }
+}
+
+export function ReceiptFormDialog({
+  open,
+  onOpenChange,
+  mode = "create",
+  receipt,
+}: ReceiptFormDialogProps) {
   const createReceipt = useCreateReceipt()
+  const updateReceipt = useUpdateReceipt()
+  const isSaving = createReceipt.isPending || updateReceipt.isPending
 
   const {
     register,
@@ -68,32 +94,43 @@ export function ReceiptFormDialog({ open, onOpenChange }: ReceiptFormDialogProps
 
   useEffect(() => {
     if (open) {
-      reset({
-        ...DEFAULT_VALUES,
-        date: new Date().toISOString().split("T")[0],
-      })
+      reset(receiptToFormValues(mode === "edit" ? receipt : undefined))
     }
-  }, [open, reset])
+  }, [open, mode, receipt, reset])
 
   const onSubmit = async (data: ReceiptSchema) => {
+    const payload = {
+      value: parseCurrencyInput(data.value),
+      origin: data.origin,
+      date: data.date,
+      recurrence: data.recurrence as Receipt["recurrence"],
+    }
+
     try {
-      await createReceipt.mutateAsync({
-        value: parseCurrencyInput(data.value),
-        origin: data.origin,
-        date: data.date,
-        recurrence: data.recurrence as Receipt["recurrence"],
-      })
+      if (mode === "edit") {
+        if (!receipt) return
+
+        await updateReceipt.mutateAsync({ id: receipt.id, ...payload })
+        toast.success("Receita atualizada", {
+          description: "As alterações já estão no seu histórico.",
+        })
+        onOpenChange(false)
+        return
+      }
+
+      await createReceipt.mutateAsync(payload)
       toast.success("Receita registrada", { description: "Já está no seu histórico." })
-      reset({
-        ...DEFAULT_VALUES,
-        date: new Date().toISOString().split("T")[0],
-      })
+      reset(receiptToFormValues())
       onOpenChange(false)
     } catch (err) {
+      const fallback =
+        mode === "edit"
+          ? "Não foi possível atualizar a receita."
+          : "Não foi possível registrar a receita."
       toast.error(
         isAxiosError(err)
-          ? ((err.response?.data?.message as string | undefined) ?? "Não foi possível registrar a receita.")
-          : "Não foi possível registrar a receita.",
+          ? ((err.response?.data?.message as string | undefined) ?? fallback)
+          : fallback,
       )
     }
   }
@@ -102,7 +139,9 @@ export function ReceiptFormDialog({ open, onOpenChange }: ReceiptFormDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle className="text-lg font-semibold">Nova receita</DialogTitle>
+          <DialogTitle className="text-lg font-semibold">
+            {mode === "edit" ? "Editar receita" : "Nova receita"}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -174,8 +213,14 @@ export function ReceiptFormDialog({ open, onOpenChange }: ReceiptFormDialogProps
             <Button type="button" variant="cancel" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button type="submit" variant="soft" disabled={createReceipt.isPending} className="min-w-[120px]">
-              {createReceipt.isPending ? "Registrando..." : "Registrar receita"}
+            <Button type="submit" variant="soft" disabled={isSaving} className="min-w-[120px]">
+              {mode === "edit"
+                ? isSaving
+                  ? "Salvando..."
+                  : "Salvar alterações"
+                : isSaving
+                  ? "Registrando..."
+                  : "Registrar receita"}
             </Button>
           </DialogFooter>
         </form>

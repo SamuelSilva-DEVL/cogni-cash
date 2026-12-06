@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { ColumnDef } from "@tanstack/react-table"
-import { Trash2 } from "lucide-react"
+import { Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/src/components/ui/button"
 import {
@@ -77,13 +77,26 @@ export function DeleteTransactionButton({
 
 export function deleteTransactionColumn<T extends { id: string }>(
   getName: (row: T) => string,
+  onEdit?: (row: T) => void,
 ): ColumnDef<T> {
   return {
     id: "actions",
     header: () => <span className="sr-only">Ações</span>,
     enableSorting: false,
     cell: ({ row }) => (
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-1">
+        {onEdit && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground hover:bg-muted hover:text-foreground"
+            onClick={() => onEdit(row.original)}
+            aria-label={`Editar ${getName(row.original)}`}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+        )}
         <DeleteTransactionButton
           id={row.original.id}
           name={getName(row.original)}
