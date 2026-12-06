@@ -3,6 +3,7 @@ import { ColumnDef, ColumnFiltersState, SortingState } from "@tanstack/react-tab
 import { PageHeader } from "@/src/components/PageHeader"
 import { Button } from "@/src/components/ui/button"
 import { DataTable } from "@/src/components/ui/data-table"
+import { deleteTransactionColumn } from "@/src/components/registrations/DeleteTransactionButton"
 import { ExpenseFormDialog } from "@/src/components/registrations/ExpenseFormDialog"
 import {
   EMPTY_TRANSACTION_FILTERS,
@@ -91,6 +92,7 @@ const columns: ColumnDef<Expense>[] = [
       </span>
     ),
   },
+  deleteTransactionColumn<Expense>((expense) => expense.description),
 ]
 
 function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {

@@ -9,6 +9,7 @@ import { CreateGoalController } from "./controllers/goals/create-goal.controller
 import { FetchListGoalsController } from "./controllers/goals/fetch-list-goals.controller"
 import { ManageGoalByIdController } from "./controllers/goals/manage-goal-by-id.controller"
 import { CreateTransactionController } from "./controllers/transaction/create-transaction.controller"
+import { DeleteTransactionController } from "./controllers/transaction/delete-transaction.controller"
 import { FetchTransactionsByTypeController } from "./controllers/transaction/fetch-transactions-by-type.controller"
 import { CreateCategoryController } from "./controllers/categories/create-category.controller"
 import { ListCategoriesController } from "./controllers/categories/list-categories.controller"
@@ -52,6 +53,7 @@ import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-
     FetchListGoalsController,
     ManageGoalByIdController,
     CreateTransactionController,
+    DeleteTransactionController,
     FetchTransactionsByTypeController,
     CreateCategoryController,
     ListCategoriesController,

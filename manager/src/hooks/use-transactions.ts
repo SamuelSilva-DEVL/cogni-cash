@@ -3,6 +3,7 @@ import { queryKeys } from "@/src/api/query-keys"
 import {
   fetchTransactions,
   createTransaction,
+  deleteTransaction,
 } from "@/src/api/services/finance"
 import {
   mapTransactionToExpense,
@@ -76,6 +77,21 @@ function mapExpenseKindToApi(
   if (type === "fixo") return "FIXED"
   if (type === "parcelado") return "INSTALLMENT"
   return "VARIABLE"
+}
+
+export function useDeleteTransaction() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => deleteTransaction(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.budgets.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.metrics.all })
+      queryClient.invalidateQueries({ queryKey: ["analyst-snapshot"] })
+    },
+  })
 }
 
 export function useCreateExpense() {

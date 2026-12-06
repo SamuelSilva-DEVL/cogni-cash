@@ -3,6 +3,7 @@ import { ColumnDef, ColumnFiltersState, SortingState } from "@tanstack/react-tab
 import { PageHeader } from "@/src/components/PageHeader"
 import { Button } from "@/src/components/ui/button"
 import { DataTable } from "@/src/components/ui/data-table"
+import { deleteTransactionColumn } from "@/src/components/registrations/DeleteTransactionButton"
 import { SubscriptionFormDialog } from "@/src/components/registrations/SubscriptionFormDialog"
 import {
   EMPTY_TRANSACTION_FILTERS,
@@ -49,6 +50,7 @@ const columns: ColumnDef<Subscription>[] = [
       </span>
     ),
   },
+  deleteTransactionColumn<Subscription>((subscription) => subscription.description),
 ]
 
 function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {

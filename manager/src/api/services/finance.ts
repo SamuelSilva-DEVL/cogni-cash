@@ -55,6 +55,10 @@ export async function createTransaction(input: CreateTransactionInput) {
   return data
 }
 
+export async function deleteTransaction(id: string) {
+  await api.delete(`/transactions/${id}`)
+}
+
 export async function fetchCategories() {
   const { data } = await api.get<CategoriesListResponse>("/categories")
   return data
