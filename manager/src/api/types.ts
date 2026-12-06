@@ -43,8 +43,10 @@ export interface GoalResponse {
 export interface TransactionsListResponse {
   transactions: ApiTransaction[]
   total: number
+  returned: number
   page: number
   pageSize: number
+  hasNextPage: boolean
 }
 
 export interface CategoriesListResponse {

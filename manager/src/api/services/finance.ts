@@ -43,9 +43,10 @@ export async function deleteGoal(id: string) {
 export async function fetchTransactions(
   type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
   page = 1,
+  perPage = 10,
 ) {
   const { data } = await api.get<TransactionsListResponse>("/transactions", {
-    params: { type, page },
+    params: { type, page, perPage },
   })
   return data
 }

@@ -11,6 +11,12 @@ import { ZodValidationPipe } from "@/pipes/zod-validation-pipe"
 import { PrismaService } from "@/prisma/prisma.service"
 import { AccountContextService } from "@/services/account-context.service"
 import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service"
+import {
+  pageQuerySchema,
+  paginationMeta,
+  paginationRange,
+  perPageQuerySchema,
+} from "@/utils/pagination"
 import { getCurrentYearMonth } from "@/utils/timezone-date"
 import {
   ApiTags,
@@ -23,12 +29,8 @@ import z from "zod"
 
 const fetchTransactionQuerySchema = z.object({
   type: z.enum(["INCOME", "EXPENSE", "SUBSCRIPTION"]),
-  page: z
-    .string()
-    .optional()
-    .default("1")
-    .transform(Number)
-    .pipe(z.number().min(1)),
+  page: pageQuerySchema,
+  perPage: perPageQuerySchema,
 })
 
 type FetchTransactionQuerySchema = z.infer<typeof fetchTransactionQuerySchema>
@@ -57,6 +59,13 @@ export class FetchTransactionsByTypeController {
     name: "page",
     required: false,
     type: Number,
+    description: "Número da página (padrão: 1)",
+  })
+  @ApiQuery({
+    name: "perPage",
+    required: false,
+    type: Number,
+    description: "Quantidade por página (padrão: 10, máximo: 50)",
   })
   @ApiResponse({ status: 200, description: "Transações retornadas com sucesso" })
   @ApiResponse({ status: 401, description: "Não autenticado" })
@@ -64,8 +73,7 @@ export class FetchTransactionsByTypeController {
     @Query(queryValidationPipe) query: FetchTransactionQuerySchema,
     @CurrentUser() user: UserPayload,
   ) {
-    const { type, page } = query
-    const perPage = 10
+    const { type, page, perPage } = query
     const context = await this.accountContext.resolve(user)
     const current = getCurrentYearMonth()
     await this.recurring.ensureUpTo(
@@ -74,27 +82,24 @@ export class FetchTransactionsByTypeController {
       current.month,
     )
 
-    const total = await this.prisma.transaction.count({
-      where: {
-        accountId: context.accountId,
-        type,
-      },
-    })
+    const where = {
+      accountId: context.accountId,
+      type,
+    }
 
-    const transactions = await this.prisma.transaction.findMany({
-      take: perPage,
-      skip: (page - 1) * perPage,
-      where: {
-        accountId: context.accountId,
-        type,
-      },
-      include: {
-        category: true,
-      },
-      orderBy: {
-        date: "desc",
-      },
-    })
+    const [total, transactions] = await this.prisma.$transaction([
+      this.prisma.transaction.count({ where }),
+      this.prisma.transaction.findMany({
+        ...paginationRange(page, perPage),
+        where,
+        include: {
+          category: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      }),
+    ])
 
     return {
       transactions: transactions.map((txn) => ({
@@ -112,9 +117,7 @@ export class FetchTransactionsByTypeController {
         installmentAmount: txn.installmentAmount?.toString() ?? null,
         createdAt: txn.createdAt.toISOString(),
       })),
-      total,
-      page,
-      pageSize: perPage,
+      ...paginationMeta(page, perPage, total, transactions.length),
     }
   }
 }

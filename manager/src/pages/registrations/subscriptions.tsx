@@ -10,6 +10,7 @@ import {
   TransactionFilters,
   TransactionFilterValues,
 } from "@/src/components/registrations/TransactionFilters"
+import { ListPagination, useListPagination } from "@/src/components/list-pagination"
 import { useSubscriptions } from "@/src/hooks/use-transactions"
 import { parseCurrencyInput } from "@/src/lib/currency"
 import { formatCurrency, formatDate } from "@/src/lib/utils"
@@ -80,7 +81,8 @@ function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {
 }
 
 export default function SubscriptionsPage() {
-  const { data, isLoading } = useSubscriptions()
+  const { page, pageSize, setPage, changePageSize } = useListPagination()
+  const { data, isLoading } = useSubscriptions(page, pageSize)
   const subscriptions = data?.subscriptions ?? []
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -122,6 +124,16 @@ export default function SubscriptionsPage() {
           isLoading={isLoading}
           emptyLabel="Nenhuma assinatura com esses filtros."
         />
+
+        {data && (
+          <ListPagination
+            page={page}
+            pageSize={pageSize}
+            total={data.total}
+            onPageChange={setPage}
+            onPageSizeChange={changePageSize}
+          />
+        )}
       </div>
 
       <SubscriptionFormDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />

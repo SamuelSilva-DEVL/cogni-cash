@@ -10,6 +10,7 @@ import {
   TransactionFilters,
   TransactionFilterValues,
 } from "@/src/components/registrations/TransactionFilters"
+import { ListPagination, useListPagination } from "@/src/components/list-pagination"
 import { useReceipts } from "@/src/hooks/use-transactions"
 import { parseCurrencyInput } from "@/src/lib/currency"
 import { formatCurrency, formatDate } from "@/src/lib/utils"
@@ -74,7 +75,8 @@ function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {
 }
 
 export default function ReceiptsPage() {
-  const { data, isLoading } = useReceipts()
+  const { page, pageSize, setPage, changePageSize } = useListPagination()
+  const { data, isLoading } = useReceipts(page, pageSize)
   const receipts = data?.receipts ?? []
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -116,6 +118,16 @@ export default function ReceiptsPage() {
           isLoading={isLoading}
           emptyLabel="Nenhuma receita com esses filtros."
         />
+
+        {data && (
+          <ListPagination
+            page={page}
+            pageSize={pageSize}
+            total={data.total}
+            onPageChange={setPage}
+            onPageSizeChange={changePageSize}
+          />
+        )}
       </div>
 
       <ReceiptFormDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />

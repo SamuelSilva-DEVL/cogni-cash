@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { queryKeys } from "@/src/api/query-keys"
 import {
   fetchTransactions,
@@ -18,54 +18,63 @@ import { toMonthStartDate } from "@/src/lib/installment"
 import { CATEGORY_LABELS } from "@/src/lib/mockData"
 import { useAuth } from "@/src/contexts/authContext"
 
-export function useExpenses(page = 1) {
+export function useExpenses(page = 1, perPage = 10) {
   const { access_token } = useAuth()
 
   return useQuery({
-    queryKey: queryKeys.transactions.byType("EXPENSE", page),
+    queryKey: queryKeys.transactions.byType("EXPENSE", page, perPage),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const data = await fetchTransactions("EXPENSE", page)
+      const data = await fetchTransactions("EXPENSE", page, perPage)
       return {
         expenses: data.transactions.map(mapTransactionToExpense),
         total: data.total,
+        returned: data.returned,
         page: data.page,
         pageSize: data.pageSize,
+        hasNextPage: data.hasNextPage,
       }
     },
     enabled: !!access_token,
   })
 }
 
-export function useReceipts(page = 1) {
+export function useReceipts(page = 1, perPage = 10) {
   const { access_token } = useAuth()
 
   return useQuery({
-    queryKey: queryKeys.transactions.byType("INCOME", page),
+    queryKey: queryKeys.transactions.byType("INCOME", page, perPage),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const data = await fetchTransactions("INCOME", page)
+      const data = await fetchTransactions("INCOME", page, perPage)
       return {
         receipts: data.transactions.map(mapTransactionToReceipt),
         total: data.total,
+        returned: data.returned,
         page: data.page,
         pageSize: data.pageSize,
+        hasNextPage: data.hasNextPage,
       }
     },
     enabled: !!access_token,
   })
 }
 
-export function useSubscriptions(page = 1) {
+export function useSubscriptions(page = 1, perPage = 10) {
   const { access_token } = useAuth()
 
   return useQuery({
-    queryKey: queryKeys.transactions.byType("SUBSCRIPTION", page),
+    queryKey: queryKeys.transactions.byType("SUBSCRIPTION", page, perPage),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const data = await fetchTransactions("SUBSCRIPTION", page)
+      const data = await fetchTransactions("SUBSCRIPTION", page, perPage)
       return {
         subscriptions: data.transactions.map(mapTransactionToSubscription),
         total: data.total,
+        returned: data.returned,
         page: data.page,
         pageSize: data.pageSize,
+        hasNextPage: data.hasNextPage,
       }
     },
     enabled: !!access_token,

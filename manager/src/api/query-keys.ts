@@ -6,8 +6,11 @@ export const queryKeys = {
   },
   transactions: {
     all: ["transactions"] as const,
-    byType: (type: "INCOME" | "EXPENSE" | "SUBSCRIPTION", page = 1) =>
-      [...queryKeys.transactions.all, type, page] as const,
+    byType: (
+      type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
+      page = 1,
+      perPage = 10,
+    ) => [...queryKeys.transactions.all, type, page, perPage] as const,
   },
   categories: {
     all: ["categories"] as const,

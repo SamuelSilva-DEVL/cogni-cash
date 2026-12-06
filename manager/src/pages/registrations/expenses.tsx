@@ -10,6 +10,7 @@ import {
   TransactionFilters,
   TransactionFilterValues,
 } from "@/src/components/registrations/TransactionFilters"
+import { ListPagination, useListPagination } from "@/src/components/list-pagination"
 import { useExpenses } from "@/src/hooks/use-transactions"
 import { parseCurrencyInput } from "@/src/lib/currency"
 import { formatCurrency, formatDate } from "@/src/lib/utils"
@@ -118,7 +119,8 @@ function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {
 }
 
 export default function ExpensesPage() {
-  const { data, isLoading } = useExpenses()
+  const { page, pageSize, setPage, changePageSize } = useListPagination()
+  const { data, isLoading } = useExpenses(page, pageSize)
   const expenses = data?.expenses ?? []
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -160,6 +162,16 @@ export default function ExpensesPage() {
           isLoading={isLoading}
           emptyLabel="Nenhuma despesa com esses filtros."
         />
+
+        {data && (
+          <ListPagination
+            page={page}
+            pageSize={pageSize}
+            total={data.total}
+            onPageChange={setPage}
+            onPageSizeChange={changePageSize}
+          />
+        )}
       </div>
 
       <ExpenseFormDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
