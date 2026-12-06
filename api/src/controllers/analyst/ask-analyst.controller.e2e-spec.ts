@@ -10,6 +10,7 @@ import {
   createTitularWithWhitelabel,
   signAccessToken,
 } from "../../../test/helpers/e2e-whitelabel"
+import { withTransactionSeries } from "../../../test/helpers/transaction-series"
 
 describe("Analyst (e2e)", () => {
   let app: INestApplication
@@ -53,39 +54,39 @@ describe("Analyst (e2e)", () => {
 
     await prisma.transaction.createMany({
       data: [
-        {
+        withTransactionSeries({
           description: "Salário",
           amount: 3000,
           date: new Date(),
-          type: "INCOME",
+          type: "INCOME" as const,
           accountId: setup.account.id,
           createdBy: setup.user.id,
-        },
-        {
+        }),
+        withTransactionSeries({
           description: "Feira",
           amount: 500.25,
           date: new Date(),
-          type: "EXPENSE",
+          type: "EXPENSE" as const,
           accountId: setup.account.id,
           categoryId: market.id,
           createdBy: setup.user.id,
-        },
-        {
+        }),
+        withTransactionSeries({
           description: "Café",
           amount: 80,
           date: new Date(),
-          type: "EXPENSE",
+          type: "EXPENSE" as const,
           accountId: setup.account.id,
           createdBy: setup.user.id,
-        },
-        {
+        }),
+        withTransactionSeries({
           description: "Lançamento antigo",
           amount: 9999,
           date: new Date("2020-01-15T12:00:00.000Z"),
-          type: "EXPENSE",
+          type: "EXPENSE" as const,
           accountId: setup.account.id,
           createdBy: setup.user.id,
-        },
+        }),
       ],
     })
 
@@ -130,14 +131,14 @@ describe("Analyst (e2e)", () => {
     })
 
     await prisma.transaction.create({
-      data: {
+      data: withTransactionSeries({
         description: "Freelance",
         amount: 150,
         date: new Date(),
-        type: "INCOME",
+        type: "INCOME" as const,
         accountId: setup.account.id,
         createdBy: setup.user.id,
-      },
+      }),
     })
 
     const accessToken = signAccessToken(jwt, setup)

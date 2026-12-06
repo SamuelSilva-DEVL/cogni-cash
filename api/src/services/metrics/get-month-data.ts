@@ -1,14 +1,18 @@
 import { PrismaService } from "@/prisma/prisma.service";
-import { isInstallmentActiveInMonth } from "@/utils/installment";
+import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service";
 import { type MonthDateRange } from "@/utils/timezone-date";
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class GetMonthDataService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private recurring: EnsureRecurringTransactionsService,
+  ) {}
 
   async getMonthData(accountId: string, range: MonthDateRange) {
     const { year, month, periodStart, periodEnd } = range;
+    await this.recurring.ensureUpTo(accountId, year, month);
 
     const [
       totalVariableExpenses,
@@ -68,45 +72,21 @@ export class GetMonthDataService {
           _sum: { amount: true },
           _count: { _all: true },
         }),
-        this.prisma.transaction.findMany({
+        this.prisma.transaction.aggregate({
           where: {
             accountId,
             type: "EXPENSE",
             expenseKind: "INSTALLMENT",
-            installmentStartsAt: { not: null },
-            installmentEndsAt: { not: null },
-            installmentAmount: { not: null },
+            date: {
+              gte: periodStart,
+              lte: periodEnd,
+            },
           },
-          select: {
-            installmentStartsAt: true,
-            installmentEndsAt: true,
-            installmentAmount: true,
-          },
+          _sum: { installmentAmount: true },
         }),
       ]);
 
-    const installmentTotal = installments.reduce((sum, txn) => {
-      if (
-        !txn.installmentStartsAt ||
-        !txn.installmentEndsAt ||
-        txn.installmentAmount == null
-      ) {
-        return sum
-      }
-
-      if (
-        !isInstallmentActiveInMonth(
-          txn.installmentStartsAt,
-          txn.installmentEndsAt,
-          year,
-          month,
-        )
-      ) {
-        return sum
-      }
-
-      return sum + Number(txn.installmentAmount)
-    }, 0)
+    const installmentTotal = Number(installments._sum.installmentAmount ?? 0)
 
     const subscriptionTotal = Number(totalSubscriptions._sum.amount ?? 0);
     const fixedTotal =

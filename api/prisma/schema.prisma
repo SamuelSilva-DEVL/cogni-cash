@@ -159,6 +159,10 @@ model Transaction {
   installmentEndsAt   DateTime? @map("installment_ends_at")
   installmentAmount   Decimal?  @map("installment_amount") @db.Decimal(10, 2)
 
+  seriesId    String @map("series_id")
+  periodYear  Int    @map("period_year")
+  periodMonth Int    @map("period_month")
+
   accountId String  @map("account_id")
   account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
@@ -168,6 +172,7 @@ model Transaction {
   createdBy String @map("created_by")
   creator   User   @relation("transaction_creator", fields: [createdBy], references: [id])
 
+  @@unique([seriesId, periodYear, periodMonth])
   @@index([accountId])
   @@index([date])
   @@map("transactions")

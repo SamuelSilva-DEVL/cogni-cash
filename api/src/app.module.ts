@@ -32,6 +32,7 @@ import { BudgetQueryService } from "./services/budget-query.service"
 import { RolesGuard } from "./auth/roles.guard"
 import { ScheduleModule } from "@nestjs/schedule"
 import { GetMonthDataService } from "./services/metrics/get-month-data"
+import { EnsureRecurringTransactionsService } from "./services/recurring/ensure-recurring-transactions.service"
 import { SnapshotService } from "./services/metrics/snapshot.service"
 import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-controller"
 
@@ -75,6 +76,7 @@ import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-
     AnalystLlmClient,
     AnalystService,
     GetMonthDataService,
+    EnsureRecurringTransactionsService,
     SnapshotService,
   ],
 })

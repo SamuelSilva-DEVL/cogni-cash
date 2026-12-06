@@ -64,39 +64,23 @@ export function isInstallmentActiveInMonth(
   return periodIndex >= startIndex && periodIndex <= endIndex
 }
 
+export function isCalendarMonth(date: string, year: number, month: number) {
+  const match = /^(\d{4})-(\d{2})/.exec(date)
+  if (!match) return false
+  return Number(match[1]) === year && Number(match[2]) === month
+}
+
 export function expenseContributionForMonth(
   expense: {
+    date: string
     type: string
     value: number
-    installmentStartsAt: string | null
-    installmentEndsAt: string | null
     installmentAmount: number | null
   },
   year: number,
   month: number,
 ): number {
-  if (expense.type !== "parcelado") {
-    return expense.value
-  }
-
-  if (
-    !expense.installmentStartsAt ||
-    !expense.installmentEndsAt ||
-    expense.installmentAmount == null
-  ) {
-    return 0
-  }
-
-  if (
-    !isInstallmentActiveInMonth(
-      expense.installmentStartsAt,
-      expense.installmentEndsAt,
-      year,
-      month,
-    )
-  ) {
-    return 0
-  }
-
-  return expense.installmentAmount
+  if (!isCalendarMonth(expense.date, year, month)) return 0
+  if (expense.type === "parcelado") return expense.installmentAmount ?? 0
+  return expense.value
 }

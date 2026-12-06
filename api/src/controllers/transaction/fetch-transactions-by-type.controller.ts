@@ -10,6 +10,8 @@ import { JwtAuthGuard } from "@/auth/jwt-auth.guard"
 import { ZodValidationPipe } from "@/pipes/zod-validation-pipe"
 import { PrismaService } from "@/prisma/prisma.service"
 import { AccountContextService } from "@/services/account-context.service"
+import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service"
+import { getCurrentYearMonth } from "@/utils/timezone-date"
 import {
   ApiTags,
   ApiOperation,
@@ -41,6 +43,7 @@ export class FetchTransactionsByTypeController {
   constructor(
     private prisma: PrismaService,
     private accountContext: AccountContextService,
+    private recurring: EnsureRecurringTransactionsService,
   ) {}
 
   @Get()
@@ -64,6 +67,12 @@ export class FetchTransactionsByTypeController {
     const { type, page } = query
     const perPage = 10
     const context = await this.accountContext.resolve(user)
+    const current = getCurrentYearMonth()
+    await this.recurring.ensureUpTo(
+      context.accountId,
+      current.year,
+      current.month,
+    )
 
     const total = await this.prisma.transaction.count({
       where: {

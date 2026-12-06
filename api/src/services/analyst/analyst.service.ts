@@ -4,6 +4,8 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common"
 import { PrismaService } from "@/prisma/prisma.service"
+import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service"
+import { getCurrentYearMonth } from "@/utils/timezone-date"
 import {
   AnalystLlmClient,
   userFacingAnalystError,
@@ -42,6 +44,7 @@ export class AnalystService {
   constructor(
     private prisma: PrismaService,
     private llm: AnalystLlmClient,
+    private recurring: EnsureRecurringTransactionsService,
   ) {}
 
   async snapshot(accountId: string, period: AnalystPeriod): Promise<AnalystSnapshotResponse> {
@@ -101,6 +104,9 @@ export class AnalystService {
   }
 
   private async loadCore(accountId: string, period: AnalystPeriod) {
+    const current = getCurrentYearMonth()
+    await this.recurring.ensureUpTo(accountId, current.year, current.month)
+
     const range = resolvePeriodRange(period)
     const where = {
       accountId,

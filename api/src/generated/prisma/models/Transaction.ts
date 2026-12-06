@@ -29,11 +29,15 @@ export type AggregateTransaction = {
 export type TransactionAvgAggregateOutputType = {
   amount: runtime.Decimal | null
   installmentAmount: runtime.Decimal | null
+  periodYear: number | null
+  periodMonth: number | null
 }
 
 export type TransactionSumAggregateOutputType = {
   amount: runtime.Decimal | null
   installmentAmount: runtime.Decimal | null
+  periodYear: number | null
+  periodMonth: number | null
 }
 
 export type TransactionMinAggregateOutputType = {
@@ -50,6 +54,9 @@ export type TransactionMinAggregateOutputType = {
   installmentStartsAt: Date | null
   installmentEndsAt: Date | null
   installmentAmount: runtime.Decimal | null
+  seriesId: string | null
+  periodYear: number | null
+  periodMonth: number | null
   accountId: string | null
   categoryId: string | null
   createdBy: string | null
@@ -69,6 +76,9 @@ export type TransactionMaxAggregateOutputType = {
   installmentStartsAt: Date | null
   installmentEndsAt: Date | null
   installmentAmount: runtime.Decimal | null
+  seriesId: string | null
+  periodYear: number | null
+  periodMonth: number | null
   accountId: string | null
   categoryId: string | null
   createdBy: string | null
@@ -88,6 +98,9 @@ export type TransactionCountAggregateOutputType = {
   installmentStartsAt: number
   installmentEndsAt: number
   installmentAmount: number
+  seriesId: number
+  periodYear: number
+  periodMonth: number
   accountId: number
   categoryId: number
   createdBy: number
@@ -98,11 +111,15 @@ export type TransactionCountAggregateOutputType = {
 export type TransactionAvgAggregateInputType = {
   amount?: true
   installmentAmount?: true
+  periodYear?: true
+  periodMonth?: true
 }
 
 export type TransactionSumAggregateInputType = {
   amount?: true
   installmentAmount?: true
+  periodYear?: true
+  periodMonth?: true
 }
 
 export type TransactionMinAggregateInputType = {
@@ -119,6 +136,9 @@ export type TransactionMinAggregateInputType = {
   installmentStartsAt?: true
   installmentEndsAt?: true
   installmentAmount?: true
+  seriesId?: true
+  periodYear?: true
+  periodMonth?: true
   accountId?: true
   categoryId?: true
   createdBy?: true
@@ -138,6 +158,9 @@ export type TransactionMaxAggregateInputType = {
   installmentStartsAt?: true
   installmentEndsAt?: true
   installmentAmount?: true
+  seriesId?: true
+  periodYear?: true
+  periodMonth?: true
   accountId?: true
   categoryId?: true
   createdBy?: true
@@ -157,6 +180,9 @@ export type TransactionCountAggregateInputType = {
   installmentStartsAt?: true
   installmentEndsAt?: true
   installmentAmount?: true
+  seriesId?: true
+  periodYear?: true
+  periodMonth?: true
   accountId?: true
   categoryId?: true
   createdBy?: true
@@ -263,6 +289,9 @@ export type TransactionGroupByOutputType = {
   installmentStartsAt: Date | null
   installmentEndsAt: Date | null
   installmentAmount: runtime.Decimal | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   accountId: string
   categoryId: string | null
   createdBy: string
@@ -305,6 +334,9 @@ export type TransactionWhereInput = {
   installmentStartsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   installmentEndsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   installmentAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFilter<"Transaction"> | string
+  periodYear?: Prisma.IntFilter<"Transaction"> | number
+  periodMonth?: Prisma.IntFilter<"Transaction"> | number
   accountId?: Prisma.StringFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringFilter<"Transaction"> | string
@@ -327,6 +359,9 @@ export type TransactionOrderByWithRelationInput = {
   installmentStartsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   installmentEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   installmentAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
+  periodYear?: Prisma.SortOrder
+  periodMonth?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -337,6 +372,7 @@ export type TransactionOrderByWithRelationInput = {
 
 export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  seriesId_periodYear_periodMonth?: Prisma.TransactionSeriesIdPeriodYearPeriodMonthCompoundUniqueInput
   AND?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
   OR?: Prisma.TransactionWhereInput[]
   NOT?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
@@ -352,13 +388,16 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   installmentStartsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   installmentEndsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   installmentAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFilter<"Transaction"> | string
+  periodYear?: Prisma.IntFilter<"Transaction"> | number
+  periodMonth?: Prisma.IntFilter<"Transaction"> | number
   accountId?: Prisma.StringFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringFilter<"Transaction"> | string
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
   category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id">
+}, "id" | "seriesId_periodYear_periodMonth">
 
 export type TransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -374,6 +413,9 @@ export type TransactionOrderByWithAggregationInput = {
   installmentStartsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   installmentEndsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   installmentAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
+  periodYear?: Prisma.SortOrder
+  periodMonth?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -401,6 +443,9 @@ export type TransactionScalarWhereWithAggregatesInput = {
   installmentStartsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Transaction"> | Date | string | null
   installmentEndsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Transaction"> | Date | string | null
   installmentAmount?: Prisma.DecimalNullableWithAggregatesFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
+  periodYear?: Prisma.IntWithAggregatesFilter<"Transaction"> | number
+  periodMonth?: Prisma.IntWithAggregatesFilter<"Transaction"> | number
   accountId?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringWithAggregatesFilter<"Transaction"> | string
@@ -420,6 +465,9 @@ export type TransactionCreateInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   account: Prisma.AccountCreateNestedOneWithoutTransactionsInput
   category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTransactionsInput
@@ -439,6 +487,9 @@ export type TransactionUncheckedCreateInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   accountId: string
   categoryId?: string | null
   createdBy: string
@@ -458,6 +509,9 @@ export type TransactionUpdateInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUpdateOneRequiredWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTransactionsNestedInput
@@ -477,6 +531,9 @@ export type TransactionUncheckedUpdateInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -496,6 +553,9 @@ export type TransactionCreateManyInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   accountId: string
   categoryId?: string | null
   createdBy: string
@@ -515,6 +575,9 @@ export type TransactionUpdateManyMutationInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type TransactionUncheckedUpdateManyInput = {
@@ -531,6 +594,9 @@ export type TransactionUncheckedUpdateManyInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
@@ -544,6 +610,12 @@ export type TransactionListRelationFilter = {
 
 export type TransactionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type TransactionSeriesIdPeriodYearPeriodMonthCompoundUniqueInput = {
+  seriesId: string
+  periodYear: number
+  periodMonth: number
 }
 
 export type TransactionCountOrderByAggregateInput = {
@@ -560,6 +632,9 @@ export type TransactionCountOrderByAggregateInput = {
   installmentStartsAt?: Prisma.SortOrder
   installmentEndsAt?: Prisma.SortOrder
   installmentAmount?: Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
+  periodYear?: Prisma.SortOrder
+  periodMonth?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -568,6 +643,8 @@ export type TransactionCountOrderByAggregateInput = {
 export type TransactionAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   installmentAmount?: Prisma.SortOrder
+  periodYear?: Prisma.SortOrder
+  periodMonth?: Prisma.SortOrder
 }
 
 export type TransactionMaxOrderByAggregateInput = {
@@ -584,6 +661,9 @@ export type TransactionMaxOrderByAggregateInput = {
   installmentStartsAt?: Prisma.SortOrder
   installmentEndsAt?: Prisma.SortOrder
   installmentAmount?: Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
+  periodYear?: Prisma.SortOrder
+  periodMonth?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -603,6 +683,9 @@ export type TransactionMinOrderByAggregateInput = {
   installmentStartsAt?: Prisma.SortOrder
   installmentEndsAt?: Prisma.SortOrder
   installmentAmount?: Prisma.SortOrder
+  seriesId?: Prisma.SortOrder
+  periodYear?: Prisma.SortOrder
+  periodMonth?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
@@ -611,6 +694,8 @@ export type TransactionMinOrderByAggregateInput = {
 export type TransactionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
   installmentAmount?: Prisma.SortOrder
+  periodYear?: Prisma.SortOrder
+  periodMonth?: Prisma.SortOrder
 }
 
 export type TransactionCreateNestedManyWithoutCreatorInput = {
@@ -767,6 +852,14 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type TransactionCreateWithoutCreatorInput = {
   id?: string
   description: string
@@ -781,6 +874,9 @@ export type TransactionCreateWithoutCreatorInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   account: Prisma.AccountCreateNestedOneWithoutTransactionsInput
   category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
 }
@@ -799,6 +895,9 @@ export type TransactionUncheckedCreateWithoutCreatorInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   accountId: string
   categoryId?: string | null
 }
@@ -846,6 +945,9 @@ export type TransactionScalarWhereInput = {
   installmentStartsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   installmentEndsAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   installmentAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFilter<"Transaction"> | string
+  periodYear?: Prisma.IntFilter<"Transaction"> | number
+  periodMonth?: Prisma.IntFilter<"Transaction"> | number
   accountId?: Prisma.StringFilter<"Transaction"> | string
   categoryId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   createdBy?: Prisma.StringFilter<"Transaction"> | string
@@ -865,6 +967,9 @@ export type TransactionCreateWithoutAccountInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   category?: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTransactionsInput
 }
@@ -883,6 +988,9 @@ export type TransactionUncheckedCreateWithoutAccountInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   categoryId?: string | null
   createdBy: string
 }
@@ -927,6 +1035,9 @@ export type TransactionCreateWithoutCategoryInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   account: Prisma.AccountCreateNestedOneWithoutTransactionsInput
   creator: Prisma.UserCreateNestedOneWithoutCreatedTransactionsInput
 }
@@ -945,6 +1056,9 @@ export type TransactionUncheckedCreateWithoutCategoryInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   accountId: string
   createdBy: string
 }
@@ -989,6 +1103,9 @@ export type TransactionCreateManyCreatorInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   accountId: string
   categoryId?: string | null
 }
@@ -1007,6 +1124,9 @@ export type TransactionUpdateWithoutCreatorInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUpdateOneRequiredWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
 }
@@ -1025,6 +1145,9 @@ export type TransactionUncheckedUpdateWithoutCreatorInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -1043,6 +1166,9 @@ export type TransactionUncheckedUpdateManyWithoutCreatorInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -1061,6 +1187,9 @@ export type TransactionCreateManyAccountInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   categoryId?: string | null
   createdBy: string
 }
@@ -1079,6 +1208,9 @@ export type TransactionUpdateWithoutAccountInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   category?: Prisma.CategoryUpdateOneWithoutTransactionsNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTransactionsNestedInput
 }
@@ -1097,6 +1229,9 @@ export type TransactionUncheckedUpdateWithoutAccountInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -1115,6 +1250,9 @@ export type TransactionUncheckedUpdateManyWithoutAccountInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -1133,6 +1271,9 @@ export type TransactionCreateManyCategoryInput = {
   installmentStartsAt?: Date | string | null
   installmentEndsAt?: Date | string | null
   installmentAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId: string
+  periodYear: number
+  periodMonth: number
   accountId: string
   createdBy: string
 }
@@ -1151,6 +1292,9 @@ export type TransactionUpdateWithoutCategoryInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   account?: Prisma.AccountUpdateOneRequiredWithoutTransactionsNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutCreatedTransactionsNestedInput
 }
@@ -1169,6 +1313,9 @@ export type TransactionUncheckedUpdateWithoutCategoryInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -1187,6 +1334,9 @@ export type TransactionUncheckedUpdateManyWithoutCategoryInput = {
   installmentStartsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentEndsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   installmentAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  seriesId?: Prisma.StringFieldUpdateOperationsInput | string
+  periodYear?: Prisma.IntFieldUpdateOperationsInput | number
+  periodMonth?: Prisma.IntFieldUpdateOperationsInput | number
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   createdBy?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -1207,6 +1357,9 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   installmentStartsAt?: boolean
   installmentEndsAt?: boolean
   installmentAmount?: boolean
+  seriesId?: boolean
+  periodYear?: boolean
+  periodMonth?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
@@ -1229,6 +1382,9 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   installmentStartsAt?: boolean
   installmentEndsAt?: boolean
   installmentAmount?: boolean
+  seriesId?: boolean
+  periodYear?: boolean
+  periodMonth?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
@@ -1251,6 +1407,9 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   installmentStartsAt?: boolean
   installmentEndsAt?: boolean
   installmentAmount?: boolean
+  seriesId?: boolean
+  periodYear?: boolean
+  periodMonth?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
@@ -1273,12 +1432,15 @@ export type TransactionSelectScalar = {
   installmentStartsAt?: boolean
   installmentEndsAt?: boolean
   installmentAmount?: boolean
+  seriesId?: boolean
+  periodYear?: boolean
+  periodMonth?: boolean
   accountId?: boolean
   categoryId?: boolean
   createdBy?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "description" | "amount" | "date" | "createdAt" | "updatedAt" | "type" | "expenseKind" | "recurrence" | "source" | "installmentStartsAt" | "installmentEndsAt" | "installmentAmount" | "accountId" | "categoryId" | "createdBy", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "description" | "amount" | "date" | "createdAt" | "updatedAt" | "type" | "expenseKind" | "recurrence" | "source" | "installmentStartsAt" | "installmentEndsAt" | "installmentAmount" | "seriesId" | "periodYear" | "periodMonth" | "accountId" | "categoryId" | "createdBy", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
   category?: boolean | Prisma.Transaction$categoryArgs<ExtArgs>
@@ -1316,6 +1478,9 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     installmentStartsAt: Date | null
     installmentEndsAt: Date | null
     installmentAmount: runtime.Decimal | null
+    seriesId: string
+    periodYear: number
+    periodMonth: number
     accountId: string
     categoryId: string | null
     createdBy: string
@@ -1758,6 +1923,9 @@ export interface TransactionFieldRefs {
   readonly installmentStartsAt: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly installmentEndsAt: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly installmentAmount: Prisma.FieldRef<"Transaction", 'Decimal'>
+  readonly seriesId: Prisma.FieldRef<"Transaction", 'String'>
+  readonly periodYear: Prisma.FieldRef<"Transaction", 'Int'>
+  readonly periodMonth: Prisma.FieldRef<"Transaction", 'Int'>
   readonly accountId: Prisma.FieldRef<"Transaction", 'String'>
   readonly categoryId: Prisma.FieldRef<"Transaction", 'String'>
   readonly createdBy: Prisma.FieldRef<"Transaction", 'String'>

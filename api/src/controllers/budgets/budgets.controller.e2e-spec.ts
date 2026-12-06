@@ -8,6 +8,7 @@ import {
   createTitularWithWhitelabel,
   signAccessToken,
 } from "../../../test/helpers/e2e-whitelabel"
+import { withTransactionSeries } from "../../../test/helpers/transaction-series"
 
 describe("Budgets (e2e)", () => {
   let app: INestApplication
@@ -132,15 +133,16 @@ describe("Budgets (e2e)", () => {
     })
 
     await prisma.transaction.create({
-      data: {
+      data: withTransactionSeries({
         description: "Uber",
         amount: 120,
         date: new Date("2026-07-05T12:00:00.000Z"),
-        type: "EXPENSE",
+        type: "EXPENSE" as const,
+        expenseKind: "VARIABLE" as const,
         accountId: setup.account.id,
         categoryId: category.id,
         createdBy: setup.user.id,
-      },
+      }),
     })
 
     const accessToken = signAccessToken(jwt, setup)

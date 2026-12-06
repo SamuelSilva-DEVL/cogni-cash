@@ -1,5 +1,5 @@
 import { Goal, Expense, Receipt, FinancialHealth, CategoryExpense } from "@/src/types"
-import { expenseContributionForMonth } from "@/src/lib/installment"
+import { expenseContributionForMonth, isCalendarMonth } from "@/src/lib/installment"
 import { calculatePercentage, getDaysRemaining } from "@/src/lib/utils"
 
 function currentYearMonth(now = new Date()) {
@@ -41,7 +41,11 @@ export function getTotalExpenses(expenses: Expense[]) {
 }
 
 export function getTotalReceipts(receipts: Receipt[]) {
-  return receipts.reduce((sum, receipt) => sum + receipt.value, 0)
+  const { year, month } = currentYearMonth()
+  return receipts.reduce((sum, receipt) => {
+    if (!isCalendarMonth(receipt.date, year, month)) return sum
+    return sum + receipt.value
+  }, 0)
 }
 
 export function getFinancialHealth(

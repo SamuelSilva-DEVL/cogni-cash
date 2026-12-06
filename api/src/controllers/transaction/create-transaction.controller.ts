@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto"
 import {
   BadRequestException,
   Body,
@@ -16,6 +17,7 @@ import { ZodValidationPipe } from "@/pipes/zod-validation-pipe"
 import { PrismaService } from "@/prisma/prisma.service"
 import { AccountContextService } from "@/services/account-context.service"
 import { calculateInstallmentAmount } from "@/utils/installment"
+import { calendarDateInSaoPaulo } from "@/utils/timezone-date"
 import {
   ApiTags,
   ApiOperation,
@@ -163,8 +165,15 @@ export class CreateTransactionController {
       }
     }
 
+    const id = randomUUID()
+    const period = calendarDateInSaoPaulo(transactionDate)
+
     const transaction = await this.prisma.transaction.create({
       data: {
+        id,
+        seriesId: id,
+        periodYear: period.year,
+        periodMonth: period.month,
         description,
         amount,
         date: transactionDate,

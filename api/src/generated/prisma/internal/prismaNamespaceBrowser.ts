@@ -169,6 +169,9 @@ export const TransactionScalarFieldEnum = {
   installmentStartsAt: 'installmentStartsAt',
   installmentEndsAt: 'installmentEndsAt',
   installmentAmount: 'installmentAmount',
+  seriesId: 'seriesId',
+  periodYear: 'periodYear',
+  periodMonth: 'periodMonth',
   accountId: 'accountId',
   categoryId: 'categoryId',
   createdBy: 'createdBy'

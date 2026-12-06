@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "@/prisma/prisma.service"
-import { isInstallmentActiveInMonth } from "@/utils/installment"
+import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service"
 import {
   computeBudgetProgress,
   getMonthDateRange,
@@ -8,7 +8,10 @@ import {
 
 @Injectable()
 export class BudgetQueryService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private recurring: EnsureRecurringTransactionsService,
+  ) {}
 
   async listWithProgress(accountId: string, month: number, year: number) {
     const categories = await this.prisma.category.findMany({
@@ -23,6 +26,8 @@ export class BudgetQueryService {
     const budgetByCategory = new Map(
       budgets.map((budget) => [budget.categoryId, budget]),
     )
+
+    await this.recurring.ensureUpTo(accountId, year, month)
 
     const { periodStart, periodEnd } = getMonthDateRange(month, year)
 
@@ -49,14 +54,14 @@ export class BudgetQueryService {
           type: "EXPENSE",
           expenseKind: "INSTALLMENT",
           categoryId: { not: null },
-          installmentStartsAt: { not: null },
-          installmentEndsAt: { not: null },
           installmentAmount: { not: null },
+          date: {
+            gte: periodStart,
+            lte: periodEnd,
+          },
         },
         select: {
           categoryId: true,
-          installmentStartsAt: true,
-          installmentEndsAt: true,
           installmentAmount: true,
         },
       }),
@@ -70,23 +75,7 @@ export class BudgetQueryService {
     )
 
     for (const txn of installments) {
-      if (
-        !txn.categoryId ||
-        !txn.installmentStartsAt ||
-        !txn.installmentEndsAt ||
-        txn.installmentAmount == null
-      ) {
-        continue
-      }
-
-      if (
-        !isInstallmentActiveInMonth(
-          txn.installmentStartsAt,
-          txn.installmentEndsAt,
-          year,
-          month,
-        )
-      ) {
+      if (!txn.categoryId || txn.installmentAmount == null) {
         continue
       }
 
