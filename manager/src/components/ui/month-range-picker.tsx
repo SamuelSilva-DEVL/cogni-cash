@@ -203,49 +203,49 @@ export function MonthRangePicker({
   )
 
   const panel = (
-    <>
-        <div className="mb-3 border-b pb-3">
-          <p className="text-sm font-semibold">
-            {draftStart && draftEnd && !rangeIsInvalid
-              ? `${formatMonth(draftStart)} – ${formatMonth(draftEnd)}`
-              : "Selecione o período"}
-          </p>
-        </div>
+    <div className="p-4">
+      <div className="mb-3 border-b pb-3">
+        <p className="text-sm font-semibold">
+          {draftStart && draftEnd && !rangeIsInvalid
+            ? `${formatMonth(draftStart)} – ${formatMonth(draftEnd)}`
+            : "Selecione o período"}
+        </p>
+      </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <MonthGrid
-              title="Início"
-              year={startYear}
-              selected={draftStart}
-              rangeStart={draftStart}
-              rangeEnd={draftEnd}
-              onYearChange={setStartYear}
-              onPick={(value) => {
-                setDraftStart(value)
-                setStartYear(value.year)
-              }}
-            />
-            <MonthGrid
-              title="Fim"
-              year={endYear}
-              selected={draftEnd}
-              rangeStart={draftStart}
-              rangeEnd={draftEnd}
-              onYearChange={setEndYear}
-              onPick={(value) => {
-                if (!draftStart || compareMonths(value, draftStart) < 0) return
-                setDraftEnd(value)
-                setEndYear(value.year)
-                onChange({
-                  start: toMonthStart(draftStart),
-                  end: toMonthStart(value),
-                })
-                setOpen(false)
-              }}
-              isMonthDisabled={(value) =>
-                draftStart != null && compareMonths(value, draftStart) < 0
-              }
-            />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <MonthGrid
+            title="Início"
+            year={startYear}
+            selected={draftStart}
+            rangeStart={draftStart}
+            rangeEnd={draftEnd}
+            onYearChange={setStartYear}
+            onPick={(value) => {
+              setDraftStart(value)
+              setStartYear(value.year)
+            }}
+          />
+          <MonthGrid
+            title="Fim"
+            year={endYear}
+            selected={draftEnd}
+            rangeStart={draftStart}
+            rangeEnd={draftEnd}
+            onYearChange={setEndYear}
+            onPick={(value) => {
+              if (!draftStart || compareMonths(value, draftStart) < 0) return
+              setDraftEnd(value)
+              setEndYear(value.year)
+              onChange({
+                start: toMonthStart(draftStart),
+                end: toMonthStart(value),
+              })
+              setOpen(false)
+            }}
+            isMonthDisabled={(value) =>
+              draftStart != null && compareMonths(value, draftStart) < 0
+            }
+          />
         </div>
 
         {rangeIsInvalid && (
@@ -253,7 +253,7 @@ export function MonthRangePicker({
             A data final não pode ser anterior à data inicial.
           </p>
         )}
-    </>
+    </div>
   )
 
   return (
@@ -263,7 +263,12 @@ export function MonthRangePicker({
         side="bottom"
         align="start"
         avoidCollisions={false}
-        className="z-[100] max-h-[var(--radix-popover-content-available-height)] w-[min(calc(100vw-2rem),36rem)] overflow-y-auto p-4"
+        className="z-[100] w-[min(calc(100vw-2rem),36rem)] touch-pan-y overflow-y-auto overscroll-contain p-0"
+        style={{
+          maxHeight: "min(70dvh, var(--radix-popper-available-height, 32rem))",
+        }}
+        onWheel={(event) => event.stopPropagation()}
+        onTouchMove={(event) => event.stopPropagation()}
       >
         {panel}
       </PopoverContent>

@@ -117,8 +117,13 @@ export function TransactionFilters({
           </Button>
         </PopoverTrigger>
         <PopoverContent
+          side="bottom"
           align="start"
-          className="w-[360px] p-4"
+          avoidCollisions={false}
+          className="w-[min(360px,calc(100vw-2rem))] touch-pan-y overflow-y-auto overscroll-contain p-4"
+          style={{
+            maxHeight: "min(32rem, var(--radix-popper-available-height, calc(100dvh - 5.5rem)))",
+          }}
           onInteractOutside={(event) => {
             const targets = [event.target, event.detail.originalEvent.target]
             const isNestedLayer = targets.some(
