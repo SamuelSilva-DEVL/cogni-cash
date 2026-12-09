@@ -90,3 +90,72 @@ export function getCurrentMonthDateRange(now = new Date()): MonthDateRange {
   const current = getCurrentYearMonth(now)
   return getMonthDateRange(current.month, current.year)
 }
+
+export type ChartRange = "DAY" | "WEEK" | "MONTH"
+
+export function addCalendarDays(date: CalendarDate, days: number): CalendarDate {
+  const shifted = new Date(Date.UTC(date.year, date.month - 1, date.day + days))
+
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth() + 1,
+    day: shifted.getUTCDate(),
+  }
+}
+
+/** Monday that starts the ISO week containing this civil date. */
+export function startOfIsoWeek(date: CalendarDate): CalendarDate {
+  const weekday = new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay()
+  const daysFromMonday = weekday === 0 ? 6 : weekday - 1
+
+  return addCalendarDays(date, -daysFromMonday)
+}
+
+export function formatIsoDate(date: CalendarDate) {
+  const month = String(date.month).padStart(2, "0")
+  const day = String(date.day).padStart(2, "0")
+
+  return `${date.year}-${month}-${day}`
+}
+
+/**
+ * Bucket starts for the chart, in America/Sao_Paulo.
+ * `start`/`end` feed the series. `from`/`through` limit which days count.
+ * A week that touches the month is clipped to day 1 and the last day.
+ */
+export function getChartBucketBounds(range: ChartRange, now = new Date()) {
+  const today = calendarDateInSaoPaulo(now)
+
+  if (range === "DAY") {
+    const start = startOfIsoWeek(today)
+    const end = addCalendarDays(start, 6)
+
+    return { start, end, from: start, through: end }
+  }
+
+  if (range === "WEEK") {
+    const firstOfMonth = { year: today.year, month: today.month, day: 1 }
+    const lastOfMonth = {
+      year: today.year,
+      month: today.month,
+      day: daysInMonth(today.year, today.month),
+    }
+
+    return {
+      start: startOfIsoWeek(firstOfMonth),
+      end: startOfIsoWeek(lastOfMonth),
+      from: firstOfMonth,
+      through: lastOfMonth,
+    }
+  }
+
+  const start = { year: today.year, month: 1, day: 1 }
+  const through = { year: today.year, month: 12, day: 31 }
+
+  return {
+    start,
+    end: { year: today.year, month: 12, day: 1 },
+    from: start,
+    through,
+  }
+}

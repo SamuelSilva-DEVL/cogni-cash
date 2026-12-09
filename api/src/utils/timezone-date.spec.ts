@@ -1,4 +1,6 @@
 import {
+  formatIsoDate,
+  getChartBucketBounds,
   getCurrentYearMonth,
   getMonthDateRange,
   getPreviousMonthDateRange,
@@ -39,5 +41,31 @@ describe("timezone-date", () => {
     expect(previous.year).toBe(2026)
     expect(previous.periodStart.toISOString()).toBe("2026-07-01T03:00:00.000Z")
     expect(previous.periodEnd.toISOString()).toBe("2026-08-01T02:59:59.999Z")
+  })
+
+  test("chart buckets cover the week, the month's weeks, and the year", () => {
+    const now = new Date("2026-12-09T15:00:00.000Z")
+
+    expect(getChartBucketBounds("DAY", now)).toEqual({
+      start: { year: 2026, month: 12, day: 7 },
+      end: { year: 2026, month: 12, day: 13 },
+      from: { year: 2026, month: 12, day: 7 },
+      through: { year: 2026, month: 12, day: 13 },
+    })
+    expect(formatIsoDate(getChartBucketBounds("DAY", now).start)).toBe("2026-12-07")
+
+    expect(getChartBucketBounds("WEEK", now)).toEqual({
+      start: { year: 2026, month: 11, day: 30 },
+      end: { year: 2026, month: 12, day: 28 },
+      from: { year: 2026, month: 12, day: 1 },
+      through: { year: 2026, month: 12, day: 31 },
+    })
+
+    expect(getChartBucketBounds("MONTH", now)).toEqual({
+      start: { year: 2026, month: 1, day: 1 },
+      end: { year: 2026, month: 12, day: 1 },
+      from: { year: 2026, month: 1, day: 1 },
+      through: { year: 2026, month: 12, day: 31 },
+    })
   })
 })

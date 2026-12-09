@@ -113,6 +113,17 @@ export interface MonthlyMetric {
   metrics: string
 }
 
+export type MetricsChartRange = "DAY" | "WEEK" | "MONTH"
+
+export interface MetricsChartPoint {
+  periodo: string
+  total: number
+}
+
+export interface MetricsChartResponse {
+  transactions: MetricsChartPoint[]
+}
+
 export interface MonthlySummary {
   variableExpenses: MonthlyMetric
   fixedExpenses: MonthlyMetric

@@ -11,6 +11,8 @@ import {
   CreateBudgetInput,
   UpdateBudgetInput,
   MonthlySummary,
+  MetricsChartRange,
+  MetricsChartResponse,
 } from "../types"
 
 export async function fetchGoals(page = 1) {
@@ -93,5 +95,13 @@ export async function deleteBudget(id: string) {
 
 export async function fetchMonthlySummary() {
   const { data } = await api.get<MonthlySummary>("/metrics/monthly-summary")
+  return data
+}
+
+export async function fetchMetricsChart(range: MetricsChartRange) {
+  const { data } = await api.get<MetricsChartResponse>(
+    "/transactions/metrics-chart",
+    { params: { range } },
+  )
   return data
 }
