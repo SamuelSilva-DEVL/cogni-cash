@@ -35,8 +35,8 @@ import {
 } from "recharts"
 import { cn } from "@/src/lib/utils"
 
-const CHART_BORDER = "oklch(0.922 0 0)"
-const CHART_MUTED = "oklch(0.554 0.022 256)"
+const CHART_BORDER = "oklch(var(--border))"
+const CHART_MUTED = "oklch(var(--muted-foreground))"
 const CHART_EMERALD = "oklch(0.596 0.145 163)"
 
 export default function GoalDetailPage() {
@@ -133,7 +133,7 @@ export default function GoalDetailPage() {
               "p-4 rounded-lg border flex items-center gap-3",
               isCompleted
                 ? "border-brand/30 bg-brand-soft"
-                : "border-amber-300 bg-amber-50",
+                : "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40",
             )}
             role="status"
           >
@@ -258,7 +258,8 @@ export default function GoalDetailPage() {
                   <YAxis stroke={CHART_MUTED} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "white",
+                      backgroundColor: "oklch(var(--popover))",
+                      color: "oklch(var(--popover-foreground))",
                       border: `1px solid ${CHART_BORDER}`,
                       borderRadius: "0.625rem",
                     }}

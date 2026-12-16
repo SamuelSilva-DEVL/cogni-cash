@@ -40,8 +40,9 @@ export default function App({ Component, pageProps }: AppProps) {
       </Head>
       <ThemeProvider
         attribute="class"
-        defaultTheme="light"
-        enableSystem={false}
+        defaultTheme="system"
+        enableSystem
+        storageKey="cogni-cash-theme"
         disableTransitionOnChange
       >
         <AuthContextProvider>
