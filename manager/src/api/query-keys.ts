@@ -26,5 +26,6 @@ export const queryKeys = {
     monthlySummary: () => [...queryKeys.metrics.all, "monthly-summary"] as const,
     chart: (range: "DAY" | "WEEK" | "MONTH") =>
       [...queryKeys.metrics.all, "chart", range] as const,
+    installments: () => [...queryKeys.metrics.all, "installments"] as const,
   },
 }

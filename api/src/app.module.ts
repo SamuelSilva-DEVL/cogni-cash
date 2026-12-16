@@ -33,9 +33,11 @@ import { BudgetQueryService } from "./services/budget-query.service";
 import { RolesGuard } from "./auth/roles.guard";
 import { ScheduleModule } from "@nestjs/schedule";
 import { GetMonthDataService } from "./services/metrics/get-month-data";
+import { GetInstallmentChartService } from "./services/metrics/get-installment-chart";
 import { EnsureRecurringTransactionsService } from "./services/recurring/ensure-recurring-transactions.service";
 import { SnapshotService } from "./services/metrics/snapshot.service";
 import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-controller";
+import { InstallmentChartController } from "./controllers/metrics/installment-chart.controller";
 import { UpdateTransactionController } from "./controllers/transaction/update-transaction.controller";
 import { FetchTransactionsController } from "./controllers/transaction/fetch-transactions.controller";
 
@@ -73,6 +75,7 @@ import { FetchTransactionsController } from "./controllers/transaction/fetch-tra
     FetchAnalystSnapshotController,
     AskAnalystController,
     MonthlySummaryController,
+    InstallmentChartController,
   ],
   providers: [
     PrismaService,
@@ -82,6 +85,7 @@ import { FetchTransactionsController } from "./controllers/transaction/fetch-tra
     AnalystLlmClient,
     AnalystService,
     GetMonthDataService,
+    GetInstallmentChartService,
     EnsureRecurringTransactionsService,
     SnapshotService,
   ],

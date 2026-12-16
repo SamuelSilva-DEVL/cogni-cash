@@ -55,7 +55,7 @@ export function VariableExpensesChart() {
   const total = points.reduce((sum, point) => sum + Number(point.total), 0)
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="space-y-1.5">
           <CardTitle className="text-lg">Despesas variáveis</CardTitle>

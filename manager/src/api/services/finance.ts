@@ -13,6 +13,7 @@ import {
   MonthlySummary,
   MetricsChartRange,
   MetricsChartResponse,
+  InstallmentChartResponse,
 } from "../types"
 
 export async function fetchGoals(page = 1) {
@@ -102,6 +103,13 @@ export async function fetchMetricsChart(range: MetricsChartRange) {
   const { data } = await api.get<MetricsChartResponse>(
     "/transactions/metrics-chart",
     { params: { range } },
+  )
+  return data
+}
+
+export async function fetchInstallmentChart() {
+  const { data } = await api.get<InstallmentChartResponse>(
+    "/metrics/installments-chart",
   )
   return data
 }

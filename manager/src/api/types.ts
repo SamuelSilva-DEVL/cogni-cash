@@ -124,6 +124,25 @@ export interface MetricsChartResponse {
   transactions: MetricsChartPoint[]
 }
 
+export interface InstallmentChartItem {
+  seriesId: string
+  description: string
+  amount: number
+}
+
+export interface InstallmentChartMonth {
+  month: number
+  periodo: string
+  total: number
+  count: number
+  installments: InstallmentChartItem[]
+}
+
+export interface InstallmentChartResponse {
+  year: number
+  months: InstallmentChartMonth[]
+}
+
 export interface MonthlySummary {
   variableExpenses: MonthlyMetric
   fixedExpenses: MonthlyMetric
