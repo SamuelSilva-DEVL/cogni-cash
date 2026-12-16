@@ -110,7 +110,7 @@ export default function GoalsPage() {
               <Card
                 key={goal.id}
                 className={cn(
-                  isAtRisk && "border-amber-300 bg-amber-50",
+                  isAtRisk && "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40",
                   isCompleted && "border-brand/30 bg-brand-soft/60",
                 )}
               >

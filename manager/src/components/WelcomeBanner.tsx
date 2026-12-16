@@ -6,7 +6,7 @@ import { Target, TrendingUp, PieChart, Sparkles } from "lucide-react"
 
 export const WelcomeBanner = () => {
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-primary via-teal-500 to-emerald-500 rounded-2xl p-8 md:p-12 text-white shadow-2xl">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-800 to-emerald-600 p-8 text-white shadow-2xl md:p-12">
       {/* Decorative elements */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
       <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
@@ -52,7 +52,7 @@ export const WelcomeBanner = () => {
           <Link href="/goals">
             <Button
               size="lg"
-              className="bg-white text-primary hover:bg-white/90"
+              className="bg-white text-emerald-950 hover:bg-white/90"
             >
               Começar Agora
             </Button>

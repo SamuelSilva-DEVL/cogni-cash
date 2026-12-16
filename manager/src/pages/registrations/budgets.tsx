@@ -396,7 +396,7 @@ export default function BudgetsPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:bg-red-50 hover:text-destructive"
+                          className="h-8 w-8 text-muted-foreground hover:bg-red-50 hover:text-destructive dark:hover:bg-red-950/40"
                           onClick={() =>
                             setDeleteTarget({
                               id: budgetId,

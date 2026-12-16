@@ -70,7 +70,7 @@ export const GoalsGrid = () => {
                   className={cn(
                     "cursor-pointer transition-colors",
                     isAtRisk
-                      ? "border-amber-300 bg-amber-50"
+                      ? "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40"
                       : "hover:border-brand/40",
                   )}
                 >

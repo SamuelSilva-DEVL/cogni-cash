@@ -93,7 +93,7 @@ export function ListPagination({
         <div className="flex items-center gap-2">
           <Label htmlFor={pageSizeId}>Por página</Label>
           <Select value={String(pageSize)} onValueChange={onPageSizeChange}>
-            <SelectTrigger id={pageSizeId} size="sm" className="w-[4.5rem] bg-white">
+            <SelectTrigger id={pageSizeId} size="sm" className="w-[4.5rem]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

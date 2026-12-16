@@ -54,7 +54,7 @@ export const GoalsProgressChart = () => {
           <CardTitle className="text-lg">Progresso das Metas</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-slate-700 text-center py-12">
+          <p className="text-sm text-muted-foreground text-center py-12">
             Crie metas para visualizar o progresso aqui.
           </p>
         </CardContent>
@@ -70,11 +70,11 @@ export const GoalsProgressChart = () => {
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis dataKey="name" tick={{ fontSize: 12 }} stroke="#64748b" />
+            <CartesianGrid strokeDasharray="3 3" stroke="oklch(var(--border))" />
+            <XAxis dataKey="name" tick={{ fontSize: 12, fill: "oklch(var(--muted-foreground))" }} stroke="oklch(var(--muted-foreground))" />
             <YAxis
-              tick={{ fontSize: 12 }}
-              stroke="#64748b"
+              tick={{ fontSize: 12, fill: "oklch(var(--muted-foreground))" }}
+              stroke="oklch(var(--muted-foreground))"
               label={{
                 value: "Progresso (%)",
                 angle: -90,
@@ -83,8 +83,9 @@ export const GoalsProgressChart = () => {
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "white",
-                border: "1px solid oklch(0.922 0 0)",
+                backgroundColor: "oklch(var(--popover))",
+                color: "oklch(var(--popover-foreground))",
+                border: "1px solid oklch(var(--border))",
                 borderRadius: "0.625rem",
               }}
               formatter={(value: number) => [`${value}%`, "Progresso"]}

@@ -42,6 +42,7 @@ import {
 } from '@/src/components/ui/tooltip'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/src/contexts/authContext'
+import { ThemeToggle } from '@/src/components/ThemeToggle'
 
 const SIDEBAR_KEY = 'COGNI_CASH_SIDEBAR_EXPANDED'
 
@@ -172,8 +173,8 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
       'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150',
       collapsed && 'lg:size-10 lg:justify-center lg:gap-0 lg:px-0 lg:py-0 lg:mx-auto',
       isActive
-        ? 'bg-emerald-800 text-emerald-50'
-        : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900',
+        ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
     )
 
   const isItemActive = (href: string) =>
@@ -186,7 +187,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
         <div className="flex h-14 items-center justify-between px-4">
           <Link href="/dashboard" className="flex items-center gap-2">
             {brandMark}
-            <span className="text-base font-bold text-emerald-700">Cogni Cash</span>
+            <span className="text-base font-bold text-brand">Cogni Cash</span>
           </Link>
           <button
             type="button"
@@ -242,7 +243,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               onClick={toggleExpanded}
               aria-label={isExpanded ? 'Recolher menu' : 'Expandir menu'}
               className={cn(
-                'ml-auto hidden h-8 w-8 text-slate-500 lg:inline-flex',
+                'ml-auto hidden h-8 w-8 text-muted-foreground lg:inline-flex',
                 isCollapsed && 'lg:hidden',
               )}
             >
@@ -256,7 +257,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               size="icon"
               onClick={toggleExpanded}
               aria-label="Expandir menu"
-              className="mx-auto mt-1 hidden h-8 w-8 text-slate-500 lg:inline-flex"
+              className="mx-auto mt-1 hidden h-8 w-8 text-muted-foreground lg:inline-flex"
             >
               <ChevronsRight className="h-4 w-4" />
             </Button>
@@ -267,7 +268,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
               <div key={section.label} className="space-y-1">
                 <p
                   className={cn(
-                    'px-3 pb-1 text-[11px] font-medium text-slate-400',
+                    'px-3 pb-1 text-[11px] font-medium text-muted-foreground',
                     isCollapsed && 'lg:hidden',
                   )}
                 >
@@ -322,23 +323,24 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           </nav>
 
           <div className="mt-auto border-t border-sidebar-border pt-3">
+            <ThemeToggle collapsed={isCollapsed} />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   className={cn(
-                    'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-slate-100',
+                    'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-150 hover:bg-sidebar-accent',
                     isCollapsed && 'lg:justify-center lg:px-0',
                   )}
                 >
-                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-800">
+                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
                     {initials}
                   </span>
                   <span className={cn('min-w-0 flex-1', isCollapsed && 'lg:hidden')}>
                     <span className="block truncate text-sm font-medium text-foreground">
                       {displayName}
                     </span>
-                    <span className="block truncate text-xs text-slate-500">
+                    <span className="block truncate text-xs text-muted-foreground">
                       {userEmail ?? 'Conta conectada'}
                     </span>
                   </span>
@@ -395,8 +397,8 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-slate-600">
-            <Calendar className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Calendar className="h-4 w-4 text-brand" aria-hidden="true" />
             <time dateTime={today.toISOString()}>{formatHeaderDate(today)}</time>
           </div>
         </header>

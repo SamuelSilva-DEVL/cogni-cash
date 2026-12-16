@@ -32,7 +32,7 @@ export const SummaryCards = () => {
       hint: fixedExpenses.metrics,
       percentage: Number(fixedExpenses.percentage),
       icon: DollarSign,
-      iconClass: "bg-blue-50 text-blue-700",
+      iconClass: "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300",
     },
     {
       title: "Despesas variáveis",
@@ -40,7 +40,7 @@ export const SummaryCards = () => {
       hint: variableExpenses.metrics,
       percentage: Number(variableExpenses.percentage),
       icon: TrendingDown,
-      iconClass: "bg-blue-50 text-blue-700",
+      iconClass: "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300",
     },
     {
       title: "Assinaturas",
@@ -48,7 +48,7 @@ export const SummaryCards = () => {
       hint: subscriptions.metrics,
       percentage: Number(subscriptions.percentage),
       icon: Repeat,
-      iconClass: "bg-violet-50 text-violet-700",
+      iconClass: "bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300",
     },
     {
       title: "Saldo disponível",
@@ -56,7 +56,7 @@ export const SummaryCards = () => {
       hint: rest.metrics,
       percentage: Number(rest.percentage),
       icon: Wallet,
-      iconClass: rest.total >= 0 ? "bg-brand-soft text-brand" : "bg-red-50 text-red-700",
+      iconClass: rest.total >= 0 ? "bg-brand-soft text-brand" : "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300",
       valueClass: rest.total >= 0 ? "text-foreground" : "text-destructive",
     },
   ]

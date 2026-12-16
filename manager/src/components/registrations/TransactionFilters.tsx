@@ -171,7 +171,7 @@ export function TransactionFilters({
                     patchDraft({ type: type === ALL_VALUE ? "" : type })
                   }
                 >
-                  <SelectTrigger className="h-10 w-full bg-white">
+                  <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder="Todos os tipos" />
                   </SelectTrigger>
                   <SelectContent>
@@ -195,7 +195,7 @@ export function TransactionFilters({
                     })
                   }
                 >
-                  <SelectTrigger className="h-10 w-full bg-white">
+                  <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder="Todas as categorias" />
                   </SelectTrigger>
                   <SelectContent>
@@ -223,7 +223,7 @@ export function TransactionFilters({
                     })
                   }
                 >
-                  <SelectTrigger className="h-10 w-full bg-white">
+                  <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder="Todas as recorrências" />
                   </SelectTrigger>
                   <SelectContent>
