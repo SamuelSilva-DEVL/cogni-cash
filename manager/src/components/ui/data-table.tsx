@@ -29,6 +29,9 @@ declare module "@tanstack/react-table" {
   }
 }
 
+const EMPTY_COLUMN_FILTERS: ColumnFiltersState = []
+const EMPTY_SORTING: SortingState = []
+
 const dateRangeFilter: FilterFn<unknown> = (row, columnId, value: [string, string]) => {
   const [from, to] = value
   const date = row.getValue<string>(columnId)
@@ -65,11 +68,13 @@ export function DataTable<TData, TValue>({
     columns,
     filterFns: { dateRange: dateRangeFilter },
     state: {
-      columnFilters: columnFilters ?? [],
-      sorting: sorting ?? [],
+      columnFilters: columnFilters ?? EMPTY_COLUMN_FILTERS,
+      sorting: sorting ?? EMPTY_SORTING,
     },
     onColumnFiltersChange,
     onSortingChange,
+    autoResetPageIndex: false,
+    manualFiltering: columnFilters == null,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
