@@ -1,3 +1,5 @@
+import type { TransactionQueryFilters } from "@/src/api/types"
+
 export const queryKeys = {
   goals: {
     all: ["goals"] as const,
@@ -10,7 +12,8 @@ export const queryKeys = {
       type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
       page = 1,
       perPage = 10,
-    ) => [...queryKeys.transactions.all, type, page, perPage] as const,
+      filters: TransactionQueryFilters = {},
+    ) => [...queryKeys.transactions.all, type, page, perPage, filters] as const,
   },
   categories: {
     all: ["categories"] as const,

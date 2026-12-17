@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react"
-import { ColumnDef, ColumnFiltersState, SortingState } from "@tanstack/react-table"
+import { ColumnDef, SortingState } from "@tanstack/react-table"
 import { PageHeader } from "@/src/components/PageHeader"
 import { Button } from "@/src/components/ui/button"
 import { DataTable } from "@/src/components/ui/data-table"
@@ -7,12 +7,12 @@ import { deleteTransactionColumn } from "@/src/components/registrations/DeleteTr
 import { SubscriptionFormDialog } from "@/src/components/registrations/SubscriptionFormDialog"
 import {
   EMPTY_TRANSACTION_FILTERS,
+  toTransactionQueryFilters,
   TransactionFilters,
   TransactionFilterValues,
 } from "@/src/components/registrations/TransactionFilters"
 import { ListPagination, useListPagination } from "@/src/components/list-pagination"
 import { useSubscriptions } from "@/src/hooks/use-transactions"
-import { parseCurrencyInput } from "@/src/lib/currency"
 import { formatCurrency, formatDate } from "@/src/lib/utils"
 import { CATEGORY_LABELS } from "@/src/lib/mockData"
 import { Subscription } from "@/src/types"
@@ -25,7 +25,6 @@ function buildColumns(
   {
     accessorKey: "description",
     header: "Descrição",
-    filterFn: "includesString",
     cell: ({ getValue }) => (
       <span className="font-medium">{getValue<string>()}</span>
     ),
@@ -33,20 +32,17 @@ function buildColumns(
   {
     accessorKey: "category",
     header: "Categoria",
-    filterFn: "equals",
     cell: ({ getValue }) => CATEGORY_LABELS[getValue<string>()] ?? getValue<string>(),
   },
   {
     accessorKey: "date",
     header: "Data",
-    filterFn: "dateRange" as never,
     enableSorting: true,
     cell: ({ getValue }) => formatDate(getValue<string>()),
   },
   {
     accessorKey: "value",
     header: "Valor",
-    filterFn: "inNumberRange",
     enableSorting: true,
     cell: ({ getValue }) => (
       <span className="font-mono font-semibold tabular-nums text-destructive">
@@ -61,39 +57,27 @@ function buildColumns(
   ]
 }
 
-function toColumnFilters(filters: TransactionFilterValues): ColumnFiltersState {
-  const next: ColumnFiltersState = []
-  if (filters.search) next.push({ id: "description", value: filters.search })
-  if (filters.category) next.push({ id: "category", value: filters.category })
-  if (filters.dateFrom || filters.dateTo) {
-    next.push({ id: "date", value: [filters.dateFrom, filters.dateTo] })
-  }
-  if (filters.valueMin || filters.valueMax) {
-    next.push({
-      id: "value",
-      value: [
-        filters.valueMin ? parseCurrencyInput(filters.valueMin) : undefined,
-        filters.valueMax ? parseCurrencyInput(filters.valueMax) : undefined,
-      ],
-    })
-  }
-  return next
-}
-
 export default function SubscriptionsPage() {
   const { page, pageSize, setPage, changePageSize } = useListPagination()
-  const { data, isLoading } = useSubscriptions(page, pageSize)
+  const [filters, setFilters] = useState<TransactionFilterValues>(
+    EMPTY_TRANSACTION_FILTERS,
+  )
+  const queryFilters = useMemo(
+    () => toTransactionQueryFilters(filters),
+    [filters],
+  )
+  const { data, isLoading } = useSubscriptions(page, pageSize, queryFilters)
   const subscriptions = data?.subscriptions ?? []
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null)
   const columns = useMemo(() => buildColumns(setEditingSubscription), [])
-  const [filters, setFilters] = useState<TransactionFilterValues>(
-    EMPTY_TRANSACTION_FILTERS,
-  )
   const [sorting, setSorting] = useState<SortingState>([])
 
-  const columnFilters = useMemo(() => toColumnFilters(filters), [filters])
+  function handleFiltersChange(next: TransactionFilterValues) {
+    setFilters(next)
+    setPage(1)
+  }
 
   return (
     <>
@@ -111,14 +95,12 @@ export default function SubscriptionsPage() {
         <TransactionFilters
           variant="subscription"
           value={filters}
-          onChange={setFilters}
+          onChange={handleFiltersChange}
         />
 
         <DataTable
           columns={columns}
           data={subscriptions}
-          columnFilters={columnFilters}
-          onColumnFiltersChange={() => undefined}
           sorting={sorting}
           onSortingChange={setSorting}
           isLoading={isLoading}

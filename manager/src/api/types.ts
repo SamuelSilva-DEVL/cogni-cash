@@ -40,6 +40,17 @@ export interface GoalResponse {
   goal: ApiGoal
 }
 
+export interface TransactionQueryFilters {
+  search?: string
+  categoryName?: string
+  expenseKind?: "FIXED" | "VARIABLE" | "INSTALLMENT"
+  recurrence?: "ONCE" | "MONTHLY"
+  dateFrom?: string
+  dateTo?: string
+  amountMin?: number
+  amountMax?: number
+}
+
 export interface TransactionsListResponse {
   transactions: ApiTransaction[]
   total: number

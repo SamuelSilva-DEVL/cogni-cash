@@ -5,6 +5,7 @@ import {
   CreateTransactionInput,
   GoalResponse,
   GoalsListResponse,
+  TransactionQueryFilters,
   TransactionsListResponse,
   CategoriesListResponse,
   BudgetsListResponse,
@@ -47,9 +48,16 @@ export async function fetchTransactions(
   type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
   page = 1,
   perPage = 10,
+  filters: TransactionQueryFilters = {},
 ) {
+  const params = Object.fromEntries(
+    Object.entries({ type, page, perPage, ...filters }).filter(
+      ([, value]) => value !== undefined && value !== "",
+    ),
+  )
+
   const { data } = await api.get<TransactionsListResponse>("/transactions", {
-    params: { type, page, perPage },
+    params,
   })
   return data
 }

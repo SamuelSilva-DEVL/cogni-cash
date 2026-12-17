@@ -6,6 +6,7 @@ import {
   updateTransaction,
   deleteTransaction,
 } from "@/src/api/services/finance"
+import type { TransactionQueryFilters } from "@/src/api/types"
 import {
   mapTransactionToExpense,
   mapTransactionToReceipt,
@@ -18,14 +19,18 @@ import { toMonthStartDate } from "@/src/lib/installment"
 import { CATEGORY_LABELS } from "@/src/lib/mockData"
 import { useAuth } from "@/src/contexts/authContext"
 
-export function useExpenses(page = 1, perPage = 10) {
+export function useExpenses(
+  page = 1,
+  perPage = 10,
+  filters: TransactionQueryFilters = {},
+) {
   const { access_token } = useAuth()
 
   return useQuery({
-    queryKey: queryKeys.transactions.byType("EXPENSE", page, perPage),
+    queryKey: queryKeys.transactions.byType("EXPENSE", page, perPage, filters),
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const data = await fetchTransactions("EXPENSE", page, perPage)
+      const data = await fetchTransactions("EXPENSE", page, perPage, filters)
       return {
         expenses: data.transactions.map(mapTransactionToExpense),
         total: data.total,
@@ -39,14 +44,18 @@ export function useExpenses(page = 1, perPage = 10) {
   })
 }
 
-export function useReceipts(page = 1, perPage = 10) {
+export function useReceipts(
+  page = 1,
+  perPage = 10,
+  filters: TransactionQueryFilters = {},
+) {
   const { access_token } = useAuth()
 
   return useQuery({
-    queryKey: queryKeys.transactions.byType("INCOME", page, perPage),
+    queryKey: queryKeys.transactions.byType("INCOME", page, perPage, filters),
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const data = await fetchTransactions("INCOME", page, perPage)
+      const data = await fetchTransactions("INCOME", page, perPage, filters)
       return {
         receipts: data.transactions.map(mapTransactionToReceipt),
         total: data.total,
@@ -60,14 +69,18 @@ export function useReceipts(page = 1, perPage = 10) {
   })
 }
 
-export function useSubscriptions(page = 1, perPage = 10) {
+export function useSubscriptions(
+  page = 1,
+  perPage = 10,
+  filters: TransactionQueryFilters = {},
+) {
   const { access_token } = useAuth()
 
   return useQuery({
-    queryKey: queryKeys.transactions.byType("SUBSCRIPTION", page, perPage),
+    queryKey: queryKeys.transactions.byType("SUBSCRIPTION", page, perPage, filters),
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const data = await fetchTransactions("SUBSCRIPTION", page, perPage)
+      const data = await fetchTransactions("SUBSCRIPTION", page, perPage, filters)
       return {
         subscriptions: data.transactions.map(mapTransactionToSubscription),
         total: data.total,

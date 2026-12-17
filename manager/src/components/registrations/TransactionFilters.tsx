@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ListFilter, Search, X } from "lucide-react"
-import { formatCurrencyInput } from "@/src/lib/currency"
+import type { TransactionQueryFilters } from "@/src/api/types"
+import { formatCurrencyInput, parseCurrencyInput } from "@/src/lib/currency"
 import { cn } from "@/src/lib/utils"
 import { Badge } from "@/src/components/ui/badge"
 import { Button } from "@/src/components/ui/button"
@@ -43,6 +44,29 @@ export const EMPTY_TRANSACTION_FILTERS: TransactionFilterValues = {
   dateTo: "",
   valueMin: "",
   valueMax: "",
+}
+
+export function toTransactionQueryFilters(
+  filters: TransactionFilterValues,
+): TransactionQueryFilters {
+  const search = filters.search.trim()
+  const query: TransactionQueryFilters = {}
+
+  if (search) query.search = search
+  if (filters.category) {
+    query.categoryName = CATEGORY_LABELS[filters.category] ?? filters.category
+  }
+  if (filters.type === "fixo") query.expenseKind = "FIXED"
+  else if (filters.type === "variavel") query.expenseKind = "VARIABLE"
+  else if (filters.type === "parcelado") query.expenseKind = "INSTALLMENT"
+  if (filters.recurrence === "mensal") query.recurrence = "MONTHLY"
+  else if (filters.recurrence === "unico") query.recurrence = "ONCE"
+  if (filters.dateFrom) query.dateFrom = filters.dateFrom
+  if (filters.dateTo) query.dateTo = filters.dateTo
+  if (filters.valueMin) query.amountMin = parseCurrencyInput(filters.valueMin)
+  if (filters.valueMax) query.amountMax = parseCurrencyInput(filters.valueMax)
+
+  return query
 }
 
 type TransactionFiltersProps = {
