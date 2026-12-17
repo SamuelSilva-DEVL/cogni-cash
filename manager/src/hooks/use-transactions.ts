@@ -73,6 +73,7 @@ export function useSubscriptions(
   page = 1,
   perPage = 10,
   filters: TransactionQueryFilters = {},
+  enabled = true,
 ) {
   const { access_token } = useAuth()
 
@@ -90,7 +91,7 @@ export function useSubscriptions(
         hasNextPage: data.hasNextPage,
       }
     },
-    enabled: !!access_token,
+    enabled: enabled && !!access_token,
   })
 }
 

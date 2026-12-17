@@ -8,9 +8,9 @@ import {
   getTotalReceipts,
 } from "@/src/lib/financial-calculations"
 
-const CATEGORY_EXPENSES_PAGE_SIZE = 100
+export const CATEGORY_EXPENSES_PAGE_SIZE = 100
 
-function currentMonthDateRange(now = new Date()) {
+export function currentMonthDateRange(now = new Date()) {
   const year = now.getFullYear()
   const month = now.getMonth()
   const lastDay = new Date(year, month + 1, 0).getDate()
