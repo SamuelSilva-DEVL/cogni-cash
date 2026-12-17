@@ -1,4 +1,5 @@
 import { isInstallmentActiveInMonth } from "@/utils/installment"
+import { calendarDateInSaoPaulo } from "@/utils/timezone-date"
 
 export const INSTALLMENT_CHART_MONTHS = [
   "Janeiro",
@@ -117,4 +118,22 @@ export function buildInstallmentChart(
       installments,
     }
   })
+}
+
+export function listInstallmentChartYears(
+  startsAt: Date | null,
+  endsAt: Date | null,
+  currentYear: number,
+  selectedYear: number,
+) {
+  const startYear = startsAt
+    ? calendarDateInSaoPaulo(startsAt).year
+    : selectedYear
+  const endYear = endsAt
+    ? calendarDateInSaoPaulo(endsAt).year
+    : selectedYear
+  const from = Math.min(startYear, endYear, currentYear, selectedYear)
+  const to = Math.max(startYear, endYear, currentYear, selectedYear)
+
+  return Array.from({ length: to - from + 1 }, (_, index) => from + index)
 }

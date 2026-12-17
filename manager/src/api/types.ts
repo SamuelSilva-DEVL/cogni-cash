@@ -140,6 +140,7 @@ export interface InstallmentChartMonth {
 
 export interface InstallmentChartResponse {
   year: number
+  years: number[]
   months: InstallmentChartMonth[]
 }
 

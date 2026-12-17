@@ -2,6 +2,7 @@ import { PrismaService } from "@/prisma/prisma.service";
 import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service";
 import {
   buildInstallmentChart,
+  listInstallmentChartYears,
   type InstallmentChartSource,
 } from "@/utils/installment-chart";
 import { getCurrentYearMonth, getMonthDateRange } from "@/utils/timezone-date";
@@ -14,12 +15,13 @@ export class GetInstallmentChartService {
     private recurring: EnsureRecurringTransactionsService,
   ) {}
 
-  async execute(accountId: string, now = new Date()) {
-    const { year, month } = getCurrentYearMonth(now);
-    await this.recurring.ensureUpTo(accountId, year, month);
+  async execute(accountId: string, year?: number, now = new Date()) {
+    const current = getCurrentYearMonth(now);
+    const selectedYear = year ?? current.year;
+    await this.recurring.ensureUpTo(accountId, selectedYear, 12);
 
-    const yearStart = getMonthDateRange(1, year).periodStart;
-    const yearEnd = getMonthDateRange(12, year).periodEnd;
+    const yearStart = getMonthDateRange(1, selectedYear).periodStart;
+    const yearEnd = getMonthDateRange(12, selectedYear).periodEnd;
 
     const transactions = await this.prisma.transaction.findMany({
       where: {
@@ -63,9 +65,27 @@ export class GetInstallmentChartService {
       return [source];
     });
 
+    const bounds = await this.prisma.transaction.aggregate({
+      where: {
+        accountId,
+        type: "EXPENSE",
+        expenseKind: "INSTALLMENT",
+        installmentStartsAt: { not: null },
+        installmentEndsAt: { not: null },
+      },
+      _min: { installmentStartsAt: true },
+      _max: { installmentEndsAt: true },
+    });
+
     return {
-      year,
-      months: buildInstallmentChart(sources, year),
+      year: selectedYear,
+      years: listInstallmentChartYears(
+        bounds._min.installmentStartsAt,
+        bounds._max.installmentEndsAt,
+        current.year,
+        selectedYear,
+      ),
+      months: buildInstallmentChart(sources, selectedYear),
     };
   }
 }

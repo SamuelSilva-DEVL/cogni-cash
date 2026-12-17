@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { buildInstallmentChart, type InstallmentChartSource } from "./installment-chart"
+import {
+  buildInstallmentChart,
+  listInstallmentChartYears,
+  type InstallmentChartSource,
+} from "./installment-chart"
 
 function source(
   overrides: Partial<InstallmentChartSource> &
@@ -122,5 +126,23 @@ describe("buildInstallmentChart", () => {
     expect(months[0]).toMatchObject({ total: 80, count: 1 })
     expect(months[1]).toMatchObject({ total: 80, count: 1 })
     expect(months[2]).toMatchObject({ total: 0, count: 0 })
+  })
+})
+
+describe("listInstallmentChartYears", () => {
+  it("spans the installment range and always includes the current and selected years", () => {
+    expect(
+      listInstallmentChartYears(
+        new Date("2025-12-10T12:00:00.000Z"),
+        new Date("2027-02-10T12:00:00.000Z"),
+        2026,
+        2026,
+      ),
+    ).toEqual([2025, 2026, 2027])
+
+    expect(listInstallmentChartYears(null, null, 2026, 2026)).toEqual([2026])
+    expect(listInstallmentChartYears(null, null, 2026, 2024)).toEqual([
+      2024, 2025, 2026,
+    ])
   })
 })

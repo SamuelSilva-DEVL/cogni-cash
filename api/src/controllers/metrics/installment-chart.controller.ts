@@ -4,15 +4,33 @@ import { JwtAuthGuard } from "@/auth/jwt-auth.guard";
 import { type UserPayload } from "@/auth/jwt.strategy";
 import { RequireRoles } from "@/auth/require-roles.decorator";
 import { RolesGuard } from "@/auth/roles.guard";
+import { ZodValidationPipe } from "@/pipes/zod-validation-pipe";
 import { AccountContextService } from "@/services/account-context.service";
 import { GetInstallmentChartService } from "@/services/metrics/get-installment-chart";
-import { Controller, Get, UseGuards } from "@nestjs/common";
+import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiOperation,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from "@nestjs/swagger";
+import z from "zod";
+
+const querySchema = z.object({
+  year: z.preprocess(
+    (value) => {
+      if (value === undefined || value === null) return undefined;
+      if (typeof value === "string" && value.trim() === "") return undefined;
+      return value;
+    },
+    z.coerce.number().int().min(2000).max(2100).optional(),
+  ),
+});
+
+type QuerySchema = z.infer<typeof querySchema>;
+
+const queryValidationPipe = new ZodValidationPipe(querySchema);
 
 @ApiTags("Metrics")
 @ApiBearerAuth()
@@ -27,16 +45,18 @@ export class InstallmentChartController {
   @Get("/installments-chart")
   @RequireRoles(...READ_ROLES)
   @ApiOperation({
-    summary: "Parcelas do ano corrente agrupadas por mês",
+    summary: "Parcelas de um ano agrupadas por mês",
     description:
-      "Cada mês traz a soma dos valores da parcela, a quantidade de parcelas com vencimento naquele mês e a lista com descrição e valor de cada uma. Meses futuros usam o cronograma já cadastrado. A série materializada conta uma vez por mês.",
+      "Sem year, usa o ano corrente em America/Sao_Paulo. Cada mês traz a soma dos valores da parcela, a quantidade de parcelas com vencimento naquele mês e a lista com descrição e valor de cada uma. years lista os anos disponíveis no filtro.",
   })
+  @ApiQuery({ name: "year", required: false, example: 2026 })
   @ApiResponse({
     status: 200,
     description: "Doze meses do ano corrente, em America/Sao_Paulo",
     schema: {
       example: {
         year: 2026,
+        years: [2025, 2026, 2027],
         months: [
           {
             month: 1,
@@ -56,8 +76,12 @@ export class InstallmentChartController {
     },
   })
   @ApiResponse({ status: 401, description: "Não autenticado" })
-  async handle(@CurrentUser() user: UserPayload) {
+  @ApiResponse({ status: 400, description: "Ano inválido" })
+  async handle(
+    @CurrentUser() user: UserPayload,
+    @Query(queryValidationPipe) query: QuerySchema,
+  ) {
     const account = await this.accountContext.resolve(user);
-    return this.installmentChart.execute(account.accountId);
+    return this.installmentChart.execute(account.accountId, query.year);
   }
 }

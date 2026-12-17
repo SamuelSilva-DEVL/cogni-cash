@@ -107,9 +107,10 @@ export async function fetchMetricsChart(range: MetricsChartRange) {
   return data
 }
 
-export async function fetchInstallmentChart() {
+export async function fetchInstallmentChart(year: number) {
   const { data } = await api.get<InstallmentChartResponse>(
     "/metrics/installments-chart",
+    { params: { year } },
   )
   return data
 }

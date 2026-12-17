@@ -13,6 +13,13 @@ import {
   ChartTooltip,
   type ChartConfig,
 } from "@/src/components/ui/chart"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/components/ui/select"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useInstallmentChart } from "@/src/hooks/use-installment-chart"
 import type { InstallmentChartMonth } from "@/src/api/types"
@@ -21,9 +28,18 @@ import { formatCurrency } from "@/src/lib/utils"
 const chartConfig = {
   total: {
     label: "Parcelas",
-    color: "oklch(var(--chart-4))",
+    color: "oklch(var(--chart-2))",
   },
 } satisfies ChartConfig
+
+function currentYearInSaoPaulo() {
+  return Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+    }).format(new Date()),
+  )
+}
 
 function InstallmentTooltip({
   active,
@@ -66,9 +82,13 @@ function InstallmentTooltip({
 }
 
 export function InstallmentsChart() {
-  const { data, isLoading, isError } = useInstallmentChart()
+  const [year, setYear] = useState(currentYearInSaoPaulo)
+  const { data, isLoading, isError } = useInstallmentChart(year)
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null)
   const points = data?.months ?? []
+  const years = [...new Set([...(data?.years ?? []), year])].sort(
+    (left, right) => left - right,
+  )
   const selected = points.find((point) => point.month === selectedMonth) ?? null
   const total = points.reduce((sum, point) => sum + point.total, 0)
   const count = points.reduce((sum, point) => sum + point.count, 0)
@@ -76,13 +96,29 @@ export function InstallmentsChart() {
 
   return (
     <Card className="h-full">
-      <CardHeader className="space-y-1.5">
-        <CardTitle className="text-lg">Parcelas</CardTitle>
-        <CardDescription>
-          {data?.year
-            ? `Valor das parcelas em cada mês de ${data.year}`
-            : "Valor das parcelas em cada mês do ano"}
-        </CardDescription>
+      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+        <div className="space-y-1.5">
+          <CardTitle className="text-lg">Parcelas</CardTitle>
+          <CardDescription>Valor das parcelas em cada mês</CardDescription>
+        </div>
+        <Select
+          value={String(year)}
+          onValueChange={(value) => {
+            setYear(Number(value))
+            setSelectedMonth(null)
+          }}
+        >
+          <SelectTrigger className="w-[100px]" aria-label="Ano do gráfico">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {years.map((item) => (
+              <SelectItem key={item} value={String(item)}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </CardHeader>
       <CardContent>
         {isLoading ? (

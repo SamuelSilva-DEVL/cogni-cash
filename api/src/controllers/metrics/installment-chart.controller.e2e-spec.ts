@@ -78,6 +78,7 @@ describe("Installment chart (e2e)", () => {
       .expect(200);
 
     expect(response.body.year).toBe(year);
+    expect(response.body.years).toContain(year);
     expect(response.body.months).toHaveLength(12);
     expect(response.body.months[0]).toMatchObject({
       month: 1,
@@ -110,6 +111,24 @@ describe("Installment chart (e2e)", () => {
       count: 0,
       installments: [],
     });
+
+    const previousYear = await request(app.getHttpServer())
+      .get("/metrics/installments-chart")
+      .query({ year: year - 1 })
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+
+    expect(previousYear.body.year).toBe(year - 1);
+    expect(previousYear.body.months.every((month: { count: number }) => month.count === 0)).toBe(true);
+    expect(previousYear.body.years).toEqual(
+      expect.arrayContaining([year - 1, year]),
+    );
+
+    await request(app.getHttpServer())
+      .get("/metrics/installments-chart")
+      .query({ year: "abc" })
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(400);
   });
 
   test("[GET] /metrics/installments-chart returns 401 without token", async () => {
