@@ -219,7 +219,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           'border-r border-sidebar-border',
           'lg:translate-x-0',
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
-          isExpanded ? 'w-64' : 'lg:w-28 w-64',
+          isExpanded ? 'w-64' : 'lg:w-[72px] w-64',
         )}
       >
         <div className="flex h-full flex-col px-3 py-3">
@@ -327,7 +327,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
 
           <div className="mt-auto border-t border-sidebar-border pt-3">
             <div className="mb-3 flex justify-center">
-              <ThemeSwitch />
+              <ThemeSwitch collapsed={isCollapsed} />
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -375,7 +375,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
         className={cn(
           'min-h-screen',
           sidebarReady && 'transition-[margin] duration-200 ease-out',
-          isExpanded ? 'lg:ml-64' : 'lg:ml-28',
+          isExpanded ? 'lg:ml-64' : 'lg:ml-[72px]',
         )}
       >
         <header className="hidden h-14 items-center justify-between gap-4 px-6 lg:flex">
