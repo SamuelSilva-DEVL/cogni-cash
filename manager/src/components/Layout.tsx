@@ -42,7 +42,7 @@ import {
 } from '@/src/components/ui/tooltip'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/src/contexts/authContext'
-import { ThemeToggle } from '@/src/components/ThemeToggle'
+import ThemeSwitch from '@/src/components/ui/theme-switch'
 
 const SIDEBAR_KEY = 'COGNI_CASH_SIDEBAR_EXPANDED'
 
@@ -189,15 +189,18 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
             {brandMark}
             <span className="text-base font-bold text-brand">Cogni Cash</span>
           </Link>
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded-lg p-2 hover:bg-muted transition-colors"
-            aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeSwitch />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="rounded-lg p-2 hover:bg-muted transition-colors"
+              aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -216,7 +219,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           'border-r border-sidebar-border',
           'lg:translate-x-0',
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
-          isExpanded ? 'w-64' : 'lg:w-[72px] w-64',
+          isExpanded ? 'w-64' : 'lg:w-28 w-64',
         )}
       >
         <div className="flex h-full flex-col px-3 py-3">
@@ -323,7 +326,9 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           </nav>
 
           <div className="mt-auto border-t border-sidebar-border pt-3">
-            <ThemeToggle collapsed={isCollapsed} />
+            <div className="mb-3 flex justify-center">
+              <ThemeSwitch />
+            </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -370,7 +375,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
         className={cn(
           'min-h-screen',
           sidebarReady && 'transition-[margin] duration-200 ease-out',
-          isExpanded ? 'lg:ml-64' : 'lg:ml-[72px]',
+          isExpanded ? 'lg:ml-64' : 'lg:ml-28',
         )}
       >
         <header className="hidden h-14 items-center justify-between gap-4 px-6 lg:flex">
