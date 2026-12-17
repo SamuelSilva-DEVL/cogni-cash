@@ -90,6 +90,8 @@ describe("Installment chart (e2e)", () => {
       expect.objectContaining({
         description: "Notebook",
         amount: 333.33,
+        currentInstallment: 1,
+        installmentCount: 3,
       }),
     ]);
     expect(response.body.months[1]).toMatchObject({
@@ -99,8 +101,18 @@ describe("Installment chart (e2e)", () => {
       count: 2,
     });
     expect(response.body.months[1].installments).toEqual([
-      expect.objectContaining({ description: "Geladeira", amount: 200 }),
-      expect.objectContaining({ description: "Notebook", amount: 333.33 }),
+      expect.objectContaining({
+        description: "Geladeira",
+        amount: 200,
+        currentInstallment: 1,
+        installmentCount: 1,
+      }),
+      expect.objectContaining({
+        description: "Notebook",
+        amount: 333.33,
+        currentInstallment: 2,
+        installmentCount: 3,
+      }),
     ]);
     expect(response.body.months[2]).toMatchObject({
       total: 333.33,

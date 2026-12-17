@@ -139,6 +139,8 @@ export interface InstallmentChartItem {
   seriesId: string
   description: string
   amount: number
+  currentInstallment: number
+  installmentCount: number
 }
 
 export interface InstallmentChartMonth {

@@ -1,4 +1,7 @@
-import { isInstallmentActiveInMonth } from "@/utils/installment"
+import {
+  countInclusiveMonths,
+  isInstallmentActiveInMonth,
+} from "@/utils/installment"
 import { calendarDateInSaoPaulo } from "@/utils/timezone-date"
 
 export const INSTALLMENT_CHART_MONTHS = [
@@ -30,6 +33,8 @@ export type InstallmentChartItem = {
   seriesId: string
   description: string
   amount: number
+  currentInstallment: number
+  installmentCount: number
 }
 
 export type InstallmentChartMonth = {
@@ -97,10 +102,19 @@ export function buildInstallmentChart(
         continue
       }
 
+      const start = calendarDateInSaoPaulo(template.installmentStartsAt)
+      const currentInstallment =
+        (year - start.year) * 12 + (month - start.month) + 1
+
       installments.push({
         seriesId: template.seriesId,
         description: template.description,
         amount: roundMoney(template.installmentAmount),
+        currentInstallment,
+        installmentCount: countInclusiveMonths(
+          template.installmentStartsAt,
+          template.installmentEndsAt,
+        ),
       })
     }
 

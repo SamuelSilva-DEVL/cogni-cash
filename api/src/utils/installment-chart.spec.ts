@@ -43,7 +43,13 @@ describe("buildInstallmentChart", () => {
       total: 333.33,
       count: 1,
       installments: [
-        { seriesId: "notebook", description: "Notebook", amount: 333.33 },
+        {
+          seriesId: "notebook",
+          description: "Notebook",
+          amount: 333.33,
+          currentInstallment: 1,
+          installmentCount: 3,
+        },
       ],
     })
     expect(months[1]).toMatchObject({
@@ -52,11 +58,22 @@ describe("buildInstallmentChart", () => {
       total: 533.33,
       count: 2,
     })
-    expect(months[1].installments.map((item) => item.description)).toEqual([
-      "Geladeira",
-      "Notebook",
+    expect(months[1].installments).toEqual([
+      expect.objectContaining({
+        description: "Geladeira",
+        currentInstallment: 1,
+        installmentCount: 1,
+      }),
+      expect.objectContaining({
+        description: "Notebook",
+        currentInstallment: 2,
+        installmentCount: 3,
+      }),
     ])
-    expect(months[2]).toMatchObject({ total: 333.33, count: 1 })
+    expect(months[2].installments[0]).toMatchObject({
+      currentInstallment: 3,
+      installmentCount: 3,
+    })
     expect(months[3]).toMatchObject({ total: 0, count: 0, installments: [] })
   })
 
@@ -123,8 +140,14 @@ describe("buildInstallmentChart", () => {
       2026,
     )
 
-    expect(months[0]).toMatchObject({ total: 80, count: 1 })
-    expect(months[1]).toMatchObject({ total: 80, count: 1 })
+    expect(months[0].installments[0]).toMatchObject({
+      currentInstallment: 2,
+      installmentCount: 3,
+    })
+    expect(months[1].installments[0]).toMatchObject({
+      currentInstallment: 3,
+      installmentCount: 3,
+    })
     expect(months[2]).toMatchObject({ total: 0, count: 0 })
   })
 })

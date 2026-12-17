@@ -22,7 +22,7 @@ import {
 } from "@/src/components/ui/select"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useInstallmentChart } from "@/src/hooks/use-installment-chart"
-import type { InstallmentChartMonth } from "@/src/api/types"
+import type { InstallmentChartItem, InstallmentChartMonth } from "@/src/api/types"
 import { formatCurrency } from "@/src/lib/utils"
 
 const chartConfig = {
@@ -39,6 +39,10 @@ function currentYearInSaoPaulo() {
       year: "numeric",
     }).format(new Date()),
   )
+}
+
+function installmentFraction(item: InstallmentChartItem) {
+  return `${item.currentInstallment}/${item.installmentCount}`
 }
 
 function InstallmentTooltip({
@@ -67,7 +71,12 @@ function InstallmentTooltip({
               key={item.seriesId}
               className="flex items-center justify-between gap-3"
             >
-              <span className="truncate">{item.description}</span>
+              <span className="truncate">
+                {item.description}{" "}
+                <span className="text-muted-foreground">
+                  {installmentFraction(item)}
+                </span>
+              </span>
               <span className="font-mono font-medium tabular-nums">
                 {formatCurrency(item.amount)}
               </span>
@@ -182,7 +191,12 @@ export function InstallmentsChart() {
                         key={item.seriesId}
                         className="flex items-center justify-between gap-3"
                       >
-                        <span className="truncate">{item.description}</span>
+                        <span className="truncate">
+                          {item.description}{" "}
+                          <span className="text-muted-foreground">
+                            {installmentFraction(item)}
+                          </span>
+                        </span>
                         <span className="font-mono tabular-nums">
                           {formatCurrency(item.amount)}
                         </span>
