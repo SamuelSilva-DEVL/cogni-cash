@@ -8,9 +8,23 @@ import {
   getTotalReceipts,
 } from "@/src/lib/financial-calculations"
 
+const CATEGORY_EXPENSES_PAGE_SIZE = 100
+
+function currentMonthDateRange(now = new Date()) {
+  const year = now.getFullYear()
+  const month = now.getMonth()
+  const lastDay = new Date(year, month + 1, 0).getDate()
+  const pad = (value: number) => String(value).padStart(2, "0")
+
+  return {
+    dateFrom: `${year}-${pad(month + 1)}-01`,
+    dateTo: `${year}-${pad(month + 1)}-${pad(lastDay)}`,
+  }
+}
+
 export function useFinancialSummary() {
   const goalsQuery = useGoals()
-  const expensesQuery = useExpenses()
+  const expensesQuery = useExpenses(1, CATEGORY_EXPENSES_PAGE_SIZE, currentMonthDateRange())
   const receiptsQuery = useReceipts()
 
   const summary = useMemo(() => {

@@ -12,7 +12,7 @@ export const perPageQuerySchema = z
   .optional()
   .default("10")
   .transform(Number)
-  .pipe(z.number().int().min(1).max(50))
+  .pipe(z.number().int().min(1).max(100))
 
 export function paginationRange(page: number, perPage: number) {
   return {

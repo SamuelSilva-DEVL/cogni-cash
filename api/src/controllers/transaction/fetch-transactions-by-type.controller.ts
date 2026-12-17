@@ -150,7 +150,7 @@ export class FetchTransactionsByTypeController {
     name: "perPage",
     required: false,
     type: Number,
-    description: "Quantidade por página (padrão: 10, máximo: 50)",
+    description: "Quantidade por página (padrão: 10, máximo: 100)",
   })
   @ApiQuery({
     name: "search",
