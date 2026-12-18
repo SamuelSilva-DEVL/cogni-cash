@@ -60,6 +60,7 @@ export const ModelName = {
   Transaction: 'Transaction',
   Budget: 'Budget',
   Goal: 'Goal',
+  GoalContribution: 'GoalContribution',
   Snapshot: 'Snapshot'
 } as const
 
@@ -207,6 +208,17 @@ export const GoalScalarFieldEnum = {
 } as const
 
 export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof GoalScalarFieldEnum]
+
+
+export const GoalContributionScalarFieldEnum = {
+  id: 'id',
+  amount: 'amount',
+  date: 'date',
+  createdAt: 'createdAt',
+  goalId: 'goalId'
+} as const
+
+export type GoalContributionScalarFieldEnum = (typeof GoalContributionScalarFieldEnum)[keyof typeof GoalContributionScalarFieldEnum]
 
 
 export const SnapshotScalarFieldEnum = {

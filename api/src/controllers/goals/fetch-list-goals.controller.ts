@@ -12,6 +12,7 @@ import { JwtAuthGuard } from "@/auth/jwt-auth.guard"
 import { ZodValidationPipe } from "@/pipes/zod-validation-pipe"
 import { PrismaService } from "@/prisma/prisma.service"
 import { AccountContextService } from "@/services/account-context.service"
+import { buildMonthlyGoalHistory } from "@/utils/goal-history"
 import {
   ApiTags,
   ApiOperation,
@@ -93,14 +94,26 @@ export class FetchListGoalsController {
     
     const goal = await this.prisma.goal.findUnique({
       where: { id, accountId: context.accountId },
+      include: {
+        contributions: {
+          orderBy: { date: "asc" },
+          select: { amount: true, date: true },
+        },
+      },
     })
 
     if (!goal) {
       throw new NotFoundException("Meta financeira não encontrada")
     }
-    
+
+    const { contributions, ...goalData } = goal
+
     return {
-      goal,
+      goal: goalData,
+      history: buildMonthlyGoalHistory(contributions, {
+        amount: goal.currentAmount,
+        date: goal.createdAt,
+      }),
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Goal, Expense, Receipt, Subscription } from "@/src/types"
-import { ApiGoal, ApiTransaction } from "./types"
+import { ApiGoal, ApiGoalHistoryPoint, ApiTransaction } from "./types"
 
 const CATEGORY_SLUG_MAP: Record<string, Expense["category"]> = {
   alimentacao: "alimentacao",
@@ -24,7 +24,10 @@ function normalizeCategoryName(name: string | null | undefined): Expense["catego
   return CATEGORY_SLUG_MAP[key] ?? "outros"
 }
 
-export function mapApiGoalToGoal(apiGoal: ApiGoal): Goal {
+export function mapApiGoalToGoal(
+  apiGoal: ApiGoal,
+  history: ApiGoalHistoryPoint[] = [],
+): Goal {
   return {
     id: apiGoal.id,
     name: apiGoal.title,
@@ -37,6 +40,13 @@ export function mapApiGoalToGoal(apiGoal: ApiGoal): Goal {
     icon: "🎯",
     active: true,
     createdAt: apiGoal.createdAt,
+    history: history.map((point) => ({
+      date: point.date,
+      year: Number(point.year),
+      month: point.month,
+      amount: Number(point.amount),
+      value: Number(point.value),
+    })),
   }
 }
 

@@ -128,6 +128,13 @@ describe("Fetch List Goals (e2e)", () => {
         title: "Viagem",
       }),
     )
+    expect(response.body.goal.contributions).toBeUndefined()
+    expect(response.body.history).toEqual([
+      expect.objectContaining({
+        amount: 200,
+        value: 200,
+      }),
+    ])
 
     const otherAccountResponse = await request(app.getHttpServer())
       .get(`/goals/goal/${otherGoal.id}`)

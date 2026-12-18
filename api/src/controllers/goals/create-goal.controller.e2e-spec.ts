@@ -58,6 +58,44 @@ describe("Create Goal (e2e)", () => {
     })
 
     expect(createdGoal).toBeTruthy()
+
+    const contributions = await prisma.goalContribution.findMany({
+      where: { goalId: createdGoal?.id },
+    })
+
+    expect(contributions).toHaveLength(0)
+  })
+
+  test("[POST] /goals stores the opening balance as the first history record", async () => {
+    const setup = await createTitularWithWhitelabel(prisma, {
+      email: "goal-opening@example.com",
+    })
+
+    const accessToken = signAccessToken(jwt, setup)
+
+    const response = await request(app.getHttpServer())
+      .post("/goals")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        title: "Reserva inicial",
+        targetAmount: 5000,
+        currentAmount: 800,
+        deadline: "2026-12-31T23:59:59Z",
+      })
+
+    expect(response.statusCode).toBe(201)
+
+    const createdGoal = await prisma.goal.findFirst({
+      where: {
+        slug: "reserva-inicial",
+        accountId: setup.account.id,
+      },
+      include: { contributions: true },
+    })
+
+    expect(Number(createdGoal?.currentAmount)).toBe(800)
+    expect(createdGoal?.contributions).toHaveLength(1)
+    expect(Number(createdGoal?.contributions[0]?.amount)).toBe(800)
   })
 
   afterAll(async () => {

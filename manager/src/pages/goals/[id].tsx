@@ -2,10 +2,18 @@ import React, { useState } from "react"
 import { useRouter } from "next/router"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/src/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/src/components/ui/select"
 import { Progress } from "@/src/components/ui/progress"
 import { Button } from "@/src/components/ui/button"
 import { GoalFormDialog } from "@/src/components/goals/GoalFormDialog"
 import { GoalDeleteDialog } from "@/src/components/goals/GoalDeleteDialog"
+import { GoalContributionDialog } from "@/src/components/goals/GoalContributionDialog"
 import { useGoalById } from "@/src/hooks/use-goals"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import {
@@ -22,6 +30,7 @@ import {
   AlertCircle,
   Target,
   Pencil,
+  Plus,
   Trash2,
 } from "lucide-react"
 import {
@@ -46,6 +55,8 @@ export default function GoalDetailPage() {
   const { data: goal, isPending, isError } = useGoalById(goalId)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [isContributionOpen, setIsContributionOpen] = useState(false)
+  const [selectedYear, setSelectedYear] = useState<number | null>(null)
 
   if (!router.isReady || !goalId || isPending) {
     return (
@@ -73,13 +84,16 @@ export default function GoalDetailPage() {
   const isCompleted = progress >= 100
   const remaining = goal.totalValue - goal.currentValue
 
-  const progressHistory = [
-    { month: "Jan", value: goal.currentValue * 0.2 },
-    { month: "Fev", value: goal.currentValue * 0.4 },
-    { month: "Mar", value: goal.currentValue * 0.6 },
-    { month: "Abr", value: goal.currentValue * 0.8 },
-    { month: "Mai", value: goal.currentValue },
-  ]
+  const history = goal.history ?? []
+  const years = [...new Set(history.map((point) => point.year))].sort(
+    (left, right) => left - right,
+  )
+  const year =
+    selectedYear !== null && years.includes(selectedYear)
+      ? selectedYear
+      : years[years.length - 1]
+  const progressHistory =
+    year === undefined ? [] : history.filter((point) => point.year === year)
 
   return (
     <div className="space-y-8">
@@ -107,6 +121,13 @@ export default function GoalDetailPage() {
             </div>
 
             <div className="flex gap-2">
+              <Button
+                className="gap-2"
+                onClick={() => setIsContributionOpen(true)}
+              >
+                <Plus className="h-4 w-4" />
+                Adicionar valor
+              </Button>
               <Button
                 variant="outline"
                 className="gap-2"
@@ -243,58 +264,90 @@ export default function GoalDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle>Histórico de progresso</CardTitle>
+            {years.length > 0 && year !== undefined && (
+              <Select
+                value={String(year)}
+                onValueChange={(value) => setSelectedYear(Number(value))}
+              >
+                <SelectTrigger className="w-[100px]" aria-label="Ano do histórico">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {years.map((item) => (
+                    <SelectItem key={item} value={String(item)}>
+                      {item}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </CardHeader>
           <CardContent>
-            <div
-              role="img"
-              aria-label={`Gráfico de evolução da meta ${goal.name}`}
-            >
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={progressHistory}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_BORDER} />
-                  <XAxis dataKey="month" stroke={CHART_MUTED} />
-                  <YAxis stroke={CHART_MUTED} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "oklch(var(--popover))",
-                      color: "oklch(var(--popover-foreground))",
-                      border: `1px solid ${CHART_BORDER}`,
-                      borderRadius: "0.625rem",
-                    }}
-                    formatter={(value: number) => formatCurrency(value)}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="value"
-                    stroke={CHART_EMERALD}
-                    strokeWidth={3}
-                    dot={{ fill: CHART_EMERALD, r: 5 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-            <table className="sr-only">
-              <caption>Evolução mensal da meta</caption>
-              <thead>
-                <tr>
-                  <th>Mês</th>
-                  <th>Valor</th>
-                </tr>
-              </thead>
-              <tbody>
-                {progressHistory.map((row) => (
-                  <tr key={row.month}>
-                    <td>{row.month}</td>
-                    <td>{formatCurrency(row.value)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {progressHistory.length === 0 ? (
+              <p className="py-12 text-center text-sm text-muted-foreground">
+                Ainda não há aportes nesta meta. Adicione um valor para ver a evolução mês a mês.
+              </p>
+            ) : (
+              <>
+                <div
+                  role="img"
+                  aria-label={`Gráfico de evolução da meta ${goal.name}`}
+                >
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={progressHistory}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={CHART_BORDER} />
+                      <XAxis dataKey="month" stroke={CHART_MUTED} />
+                      <YAxis stroke={CHART_MUTED} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "oklch(var(--popover))",
+                          color: "oklch(var(--popover-foreground))",
+                          border: `1px solid ${CHART_BORDER}`,
+                          borderRadius: "0.625rem",
+                        }}
+                        formatter={(value: number) => formatCurrency(value)}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="value"
+                        stroke={CHART_EMERALD}
+                        strokeWidth={3}
+                        dot={{ fill: CHART_EMERALD, r: 5 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+                <table className="sr-only">
+                  <caption>
+                    Evolução mensal da meta{year !== undefined ? ` em ${year}` : ""}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th>Mês</th>
+                      <th>Valor acumulado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {progressHistory.map((row) => (
+                      <tr key={row.date}>
+                        <td>{row.month}</td>
+                        <td>{formatCurrency(row.value)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
           </CardContent>
         </Card>
 
+        <GoalContributionDialog
+          open={isContributionOpen}
+          onOpenChange={setIsContributionOpen}
+          goal={goal}
+        />
         <GoalFormDialog
           open={isFormOpen}
           onOpenChange={setIsFormOpen}

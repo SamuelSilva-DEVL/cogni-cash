@@ -1,3 +1,11 @@
+export interface GoalHistoryPoint {
+  date: string
+  year: number
+  month: string
+  amount: number
+  value: number
+}
+
 export interface Goal {
   id: string
   name: string
@@ -8,6 +16,7 @@ export interface Goal {
   icon: string
   active: boolean
   createdAt: string
+  history?: GoalHistoryPoint[]
 }
 
 export interface Expense {

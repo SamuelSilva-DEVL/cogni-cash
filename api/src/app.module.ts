@@ -8,6 +8,7 @@ import { AuthenticateController } from "./controllers/auth/authenticate.controll
 import { CreateGoalController } from "./controllers/goals/create-goal.controller";
 import { FetchListGoalsController } from "./controllers/goals/fetch-list-goals.controller";
 import { ManageGoalByIdController } from "./controllers/goals/manage-goal-by-id.controller";
+import { AddGoalContributionController } from "./controllers/goals/add-goal-contribution.controller";
 import { CreateTransactionController } from "./controllers/transaction/create-transaction.controller";
 import { DeleteTransactionController } from "./controllers/transaction/delete-transaction.controller";
 import { FetchTransactionsByTypeController } from "./controllers/transaction/fetch-transactions-by-type.controller";
@@ -56,6 +57,7 @@ import { FetchTransactionsController } from "./controllers/transaction/fetch-tra
     CreateGoalController,
     FetchListGoalsController,
     ManageGoalByIdController,
+    AddGoalContributionController,
     CreateTransactionController,
     DeleteTransactionController,
     UpdateTransactionController,

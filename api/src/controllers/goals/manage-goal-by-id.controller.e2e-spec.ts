@@ -155,6 +155,22 @@ describe("Manage Goal By Id (e2e)", () => {
       },
     })
 
+    await prisma.goalContribution.create({
+      data: {
+        goalId: goal.id,
+        amount: 40,
+        date: new Date("2026-02-01T15:00:00.000Z"),
+      },
+    })
+
+    await prisma.goalContribution.create({
+      data: {
+        goalId: otherGoal.id,
+        amount: 15,
+        date: new Date("2026-02-01T15:00:00.000Z"),
+      },
+    })
+
     const response = await request(app.getHttpServer())
       .delete(`/goals/goal/${goal.id}`)
       .set("Authorization", `Bearer ${accessToken}`)
@@ -169,6 +185,12 @@ describe("Manage Goal By Id (e2e)", () => {
     })
 
     expect(deletedGoal).toBeNull()
+
+    const deletedContributions = await prisma.goalContribution.findMany({
+      where: { goalId: goal.id },
+    })
+
+    expect(deletedContributions).toHaveLength(0)
 
     const otherAccountResponse = await request(app.getHttpServer())
       .delete(`/goals/goal/${otherGoal.id}`)
@@ -187,6 +209,12 @@ describe("Manage Goal By Id (e2e)", () => {
     })
 
     expect(keptGoal).toBeTruthy()
+
+    const keptContributions = await prisma.goalContribution.findMany({
+      where: { goalId: otherGoal.id },
+    })
+
+    expect(keptContributions).toHaveLength(1)
   })
 
   afterAll(async () => {

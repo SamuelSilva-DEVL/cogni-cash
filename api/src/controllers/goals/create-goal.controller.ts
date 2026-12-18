@@ -67,16 +67,31 @@ export class CreateGoalController {
     const { title, targetAmount, currentAmount, deadline } = body
     const slug = this.convertSlug(title)
     const context = await this.accountContext.resolve(user)
+    const openingAmount = currentAmount ?? 0
+    const createdAt = new Date()
 
-    await this.prisma.goal.create({
-      data: {
-        title,
-        targetAmount,
-        currentAmount,
-        deadline: deadline ? new Date(deadline) : undefined,
-        accountId: context.accountId,
-        slug,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      const goal = await tx.goal.create({
+        data: {
+          title,
+          targetAmount,
+          currentAmount: openingAmount,
+          deadline: deadline ? new Date(deadline) : undefined,
+          accountId: context.accountId,
+          slug,
+          createdAt,
+        },
+      })
+
+      if (openingAmount > 0) {
+        await tx.goalContribution.create({
+          data: {
+            goalId: goal.id,
+            amount: openingAmount,
+            date: createdAt,
+          },
+        })
+      }
     })
 
     return { message: "Goal created successfully" }

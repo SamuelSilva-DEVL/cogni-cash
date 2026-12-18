@@ -2,6 +2,7 @@ import api from "@/src/api"
 import {
   CreateGoalInput,
   UpdateGoalInput,
+  AddGoalContributionInput,
   CreateTransactionInput,
   GoalResponse,
   GoalsListResponse,
@@ -36,6 +37,14 @@ export async function fetchGoalById(id: string) {
 
 export async function updateGoal(id: string, input: UpdateGoalInput) {
   const { data } = await api.patch(`/goals/goal/${id}`, input)
+  return data
+}
+
+export async function addGoalContribution(
+  id: string,
+  input: AddGoalContributionInput,
+) {
+  const { data } = await api.post(`/goals/goal/${id}/contributions`, input)
   return data
 }
 

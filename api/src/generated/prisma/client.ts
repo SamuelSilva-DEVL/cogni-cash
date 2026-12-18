@@ -83,6 +83,11 @@ export type Budget = Prisma.BudgetModel
  */
 export type Goal = Prisma.GoalModel
 /**
+ * Model GoalContribution
+ * 
+ */
+export type GoalContribution = Prisma.GoalContributionModel
+/**
  * Model Snapshot
  * 
  */

@@ -10,6 +10,14 @@ export interface ApiGoal {
   updatedAt: string
 }
 
+export interface ApiGoalHistoryPoint {
+  date: string
+  year: number
+  month: string
+  amount: number
+  value: number
+}
+
 export interface ApiTransaction {
   id: string
   description: string
@@ -38,6 +46,12 @@ export interface GoalsListResponse {
 
 export interface GoalResponse {
   goal: ApiGoal
+  history: ApiGoalHistoryPoint[]
+}
+
+export interface AddGoalContributionInput {
+  amount: number
+  date: string
 }
 
 export interface TransactionQueryFilters {
