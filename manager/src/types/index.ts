@@ -47,16 +47,6 @@ export interface Subscription {
   description: string
 }
 
-export interface FinancialHealth {
-  score: number
-  status: 'excelente' | 'bom' | 'atencao' | 'critico'
-  factors: {
-    expenseRatio: number
-    savingsRate: number
-    goalsOnTrack: number
-  }
-}
-
 export interface CategoryExpense {
   category: string
   value: number

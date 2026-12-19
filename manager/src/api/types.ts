@@ -178,3 +178,118 @@ export interface MonthlySummary {
   incomes: MonthlyMetric
   rest: MonthlyMetric
 }
+
+export type FinancialHealthStatus =
+  | "SAUDAVEL"
+  | "ESTAVEL"
+  | "ATENCAO"
+  | "CRITICO"
+  | "SEM_DADOS"
+
+export type FinancialHealthDimensionStatus = Exclude<
+  FinancialHealthStatus,
+  "SEM_DADOS"
+>
+
+export type FinancialHealthDimensionKey =
+  | "SAVINGS"
+  | "COMMITMENT"
+  | "LIMITS"
+  | "GOALS"
+
+export type FinancialHealthInsightCode =
+  | "NO_INCOME"
+  | "NEGATIVE_BALANCE"
+  | "LOW_SAVINGS_RATE"
+  | "HIGH_COMMITMENT"
+  | "INSTALLMENT_RATIO_WARNING"
+  | "HIGH_INSTALLMENT_RATIO"
+  | "LIMIT_EXCEEDED"
+  | "LIMIT_WARNING"
+  | "GOAL_BEHIND"
+
+export interface FinancialHealthReport {
+  meta: {
+    version: string
+    generatedAt: string
+    currency: string
+    timezone: string
+    missingData: Array<"INCOME" | "RECURRING_INCOME" | "LIMITS" | "GOALS">
+  }
+  period: {
+    start: string
+    end: string
+    referenceDate: string
+    daysElapsed: number
+    daysTotal: number
+  }
+  score: {
+    value: number | null
+    status: FinancialHealthStatus
+  }
+  dimensions: Array<{
+    key: FinancialHealthDimensionKey
+    label: string
+    score: number | null
+    weight: number
+    value: number | null
+    unit: "PERCENT"
+    status: FinancialHealthDimensionStatus | null
+  }>
+  summary: {
+    income: { total: number; recurring: number; oneTime: number }
+    expenses: {
+      total: number
+      byType: {
+        FIXED: number
+        VARIABLE: number
+        SUBSCRIPTION: number
+        INSTALLMENT: number
+      }
+    }
+    balance: number
+    savingsRate: number | null
+  }
+  commitments: {
+    committedMonthly: number
+    committedRatio: number | null
+    installmentMonthly: number
+    installmentRatio: number | null
+    installmentStatus: "SAUDAVEL" | "ATENCAO" | "CRITICO" | null
+    futureInstallments: {
+      monthlyAmount: number
+      remainingTotal: number
+      lastInstallmentPeriod: string | null
+    }
+  }
+  limits: {
+    items: Array<{
+      categoryId: string
+      name: string
+      limit: number
+      spent: number
+      usageRatio: number
+      status: "OK" | "WARNING" | "EXCEEDED"
+    }>
+    withinLimitRatio: number | null
+  }
+  goals: {
+    items: Array<{
+      id: string
+      name: string
+      target: number
+      current: number
+      progressRatio: number
+      expectedRatio: number | null
+      deadline: string | null
+      requiredMonthly: number
+      status: "CONCLUIDA" | "NO_RITMO" | "ATRASADA"
+    }>
+  }
+  insights: Array<{
+    code: FinancialHealthInsightCode
+    severity: "info" | "warning" | "critical"
+    message: string
+    refs: string[]
+  }>
+}
