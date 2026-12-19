@@ -41,6 +41,8 @@ import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-
 import { InstallmentChartController } from "./controllers/metrics/installment-chart.controller";
 import { UpdateTransactionController } from "./controllers/transaction/update-transaction.controller";
 import { FetchTransactionsController } from "./controllers/transaction/fetch-transactions.controller";
+import { FetchFinancialHealthController } from "./controllers/financial-health/fetch-financial-health.controller";
+import { FinancialHealthService } from "./services/financial-health/financial-health.service";
 
 @Module({
   imports: [
@@ -78,6 +80,7 @@ import { FetchTransactionsController } from "./controllers/transaction/fetch-tra
     AskAnalystController,
     MonthlySummaryController,
     InstallmentChartController,
+    FetchFinancialHealthController,
   ],
   providers: [
     PrismaService,
@@ -90,6 +93,7 @@ import { FetchTransactionsController } from "./controllers/transaction/fetch-tra
     GetInstallmentChartService,
     EnsureRecurringTransactionsService,
     SnapshotService,
+    FinancialHealthService,
   ],
 })
 export class AppModule {}

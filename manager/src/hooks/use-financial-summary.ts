@@ -3,7 +3,6 @@ import { useGoals } from "@/src/hooks/use-goals"
 import { useExpenses, useReceipts } from "@/src/hooks/use-transactions"
 import {
   getCategoryExpenses,
-  getFinancialHealth,
   getTotalExpenses,
   getTotalReceipts,
 } from "@/src/lib/financial-calculations"
@@ -39,7 +38,6 @@ export function useFinancialSummary() {
       categoryExpenses: getCategoryExpenses(expensesData),
       totalExpenses: getTotalExpenses(expensesData),
       totalReceipts: getTotalReceipts(receiptsData),
-      financialHealth: getFinancialHealth(goalsData, expensesData, receiptsData),
     }
   }, [goalsQuery.data, expensesQuery.data, receiptsQuery.data])
 
