@@ -37,3 +37,11 @@ export function dashboardTransactionDates(
   if (dates.dateFrom || dates.dateTo) return dates
   return currentMonthDateRange()
 }
+
+export function dashboardHealthPeriod(
+  dates: DashboardDateFilter,
+): string | undefined {
+  const iso = dates.dateTo || dates.dateFrom
+  if (!iso) return undefined
+  return iso.slice(0, 7)
+}

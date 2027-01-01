@@ -17,6 +17,7 @@ import {
   MetricsChartResponse,
   InstallmentChartResponse,
   DashboardDateFilter,
+  FinancialHealthReport,
 } from "../types"
 
 function dateParams(dates: DashboardDateFilter = {}) {
@@ -121,6 +122,13 @@ export async function deleteBudget(id: string) {
 export async function fetchMonthlySummary(dates: DashboardDateFilter = {}) {
   const { data } = await api.get<MonthlySummary>("/metrics/monthly-summary", {
     params: dateParams(dates),
+  })
+  return data
+}
+
+export async function fetchFinancialHealth(period?: string) {
+  const { data } = await api.get<FinancialHealthReport>("/financial-health", {
+    params: period ? { period } : undefined,
   })
   return data
 }

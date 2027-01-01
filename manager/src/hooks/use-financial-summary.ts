@@ -8,7 +8,6 @@ import {
 } from "@/src/lib/dashboard-dates"
 import {
   getCategoryExpenses,
-  getFinancialHealth,
   getTotalExpenses,
   getTotalReceipts,
 } from "@/src/lib/financial-calculations"
@@ -35,7 +34,6 @@ export function useFinancialSummary(dates: DashboardDateFilter = {}) {
       categoryExpenses: getCategoryExpenses(expensesData),
       totalExpenses: getTotalExpenses(expensesData),
       totalReceipts: getTotalReceipts(receiptsData),
-      financialHealth: getFinancialHealth(goalsData, expensesData, receiptsData),
     }
   }, [goalsQuery.data, expensesQuery.data, receiptsQuery.data])
 

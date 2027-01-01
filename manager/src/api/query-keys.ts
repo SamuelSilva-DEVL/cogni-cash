@@ -32,5 +32,7 @@ export const queryKeys = {
       [...queryKeys.metrics.all, "chart", range, dates] as const,
     installments: (year: number, dates: DashboardDateFilter = {}) =>
       [...queryKeys.metrics.all, "installments", year, dates] as const,
+    financialHealth: (period?: string) =>
+      [...queryKeys.metrics.all, "financial-health", period ?? "current"] as const,
   },
 }
