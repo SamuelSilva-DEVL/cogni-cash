@@ -193,6 +193,7 @@ export type AccountMemberWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
   snapshot?: Prisma.XOR<Prisma.SnapshotNullableScalarRelationFilter, Prisma.SnapshotWhereInput> | null
+  recentMoviments?: Prisma.RecentMovimentListRelationFilter
 }
 
 export type AccountMemberOrderByWithRelationInput = {
@@ -205,6 +206,7 @@ export type AccountMemberOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   account?: Prisma.AccountOrderByWithRelationInput
   snapshot?: Prisma.SnapshotOrderByWithRelationInput
+  recentMoviments?: Prisma.RecentMovimentOrderByRelationAggregateInput
 }
 
 export type AccountMemberWhereUniqueInput = Prisma.AtLeast<{
@@ -221,6 +223,7 @@ export type AccountMemberWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   account?: Prisma.XOR<Prisma.AccountScalarRelationFilter, Prisma.AccountWhereInput>
   snapshot?: Prisma.XOR<Prisma.SnapshotNullableScalarRelationFilter, Prisma.SnapshotWhereInput> | null
+  recentMoviments?: Prisma.RecentMovimentListRelationFilter
 }, "id" | "userId_accountId">
 
 export type AccountMemberOrderByWithAggregationInput = {
@@ -255,6 +258,7 @@ export type AccountMemberCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   account: Prisma.AccountCreateNestedOneWithoutMembersInput
   snapshot?: Prisma.SnapshotCreateNestedOneWithoutAccountMemberInput
+  recentMoviments?: Prisma.RecentMovimentCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberUncheckedCreateInput = {
@@ -265,6 +269,7 @@ export type AccountMemberUncheckedCreateInput = {
   userId: string
   accountId: string
   snapshot?: Prisma.SnapshotUncheckedCreateNestedOneWithoutAccountMemberInput
+  recentMoviments?: Prisma.RecentMovimentUncheckedCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberUpdateInput = {
@@ -275,6 +280,7 @@ export type AccountMemberUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   account?: Prisma.AccountUpdateOneRequiredWithoutMembersNestedInput
   snapshot?: Prisma.SnapshotUpdateOneWithoutAccountMemberNestedInput
+  recentMoviments?: Prisma.RecentMovimentUpdateManyWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberUncheckedUpdateInput = {
@@ -285,6 +291,7 @@ export type AccountMemberUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   snapshot?: Prisma.SnapshotUncheckedUpdateOneWithoutAccountMemberNestedInput
+  recentMoviments?: Prisma.RecentMovimentUncheckedUpdateManyWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberCreateManyInput = {
@@ -461,6 +468,20 @@ export type AccountMemberUpdateOneRequiredWithoutSnapshotNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AccountMemberUpdateToOneWithWhereWithoutSnapshotInput, Prisma.AccountMemberUpdateWithoutSnapshotInput>, Prisma.AccountMemberUncheckedUpdateWithoutSnapshotInput>
 }
 
+export type AccountMemberCreateNestedOneWithoutRecentMovimentsInput = {
+  create?: Prisma.XOR<Prisma.AccountMemberCreateWithoutRecentMovimentsInput, Prisma.AccountMemberUncheckedCreateWithoutRecentMovimentsInput>
+  connectOrCreate?: Prisma.AccountMemberCreateOrConnectWithoutRecentMovimentsInput
+  connect?: Prisma.AccountMemberWhereUniqueInput
+}
+
+export type AccountMemberUpdateOneRequiredWithoutRecentMovimentsNestedInput = {
+  create?: Prisma.XOR<Prisma.AccountMemberCreateWithoutRecentMovimentsInput, Prisma.AccountMemberUncheckedCreateWithoutRecentMovimentsInput>
+  connectOrCreate?: Prisma.AccountMemberCreateOrConnectWithoutRecentMovimentsInput
+  upsert?: Prisma.AccountMemberUpsertWithoutRecentMovimentsInput
+  connect?: Prisma.AccountMemberWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AccountMemberUpdateToOneWithWhereWithoutRecentMovimentsInput, Prisma.AccountMemberUpdateWithoutRecentMovimentsInput>, Prisma.AccountMemberUncheckedUpdateWithoutRecentMovimentsInput>
+}
+
 export type AccountMemberCreateWithoutUserInput = {
   id?: string
   role?: $Enums.AccountMemberRole
@@ -468,6 +489,7 @@ export type AccountMemberCreateWithoutUserInput = {
   updatedAt?: Date | string
   account: Prisma.AccountCreateNestedOneWithoutMembersInput
   snapshot?: Prisma.SnapshotCreateNestedOneWithoutAccountMemberInput
+  recentMoviments?: Prisma.RecentMovimentCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberUncheckedCreateWithoutUserInput = {
@@ -477,6 +499,7 @@ export type AccountMemberUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   accountId: string
   snapshot?: Prisma.SnapshotUncheckedCreateNestedOneWithoutAccountMemberInput
+  recentMoviments?: Prisma.RecentMovimentUncheckedCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberCreateOrConnectWithoutUserInput = {
@@ -524,6 +547,7 @@ export type AccountMemberCreateWithoutAccountInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   snapshot?: Prisma.SnapshotCreateNestedOneWithoutAccountMemberInput
+  recentMoviments?: Prisma.RecentMovimentCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberUncheckedCreateWithoutAccountInput = {
@@ -533,6 +557,7 @@ export type AccountMemberUncheckedCreateWithoutAccountInput = {
   updatedAt?: Date | string
   userId: string
   snapshot?: Prisma.SnapshotUncheckedCreateNestedOneWithoutAccountMemberInput
+  recentMoviments?: Prisma.RecentMovimentUncheckedCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberCreateOrConnectWithoutAccountInput = {
@@ -568,6 +593,7 @@ export type AccountMemberCreateWithoutSnapshotInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   account: Prisma.AccountCreateNestedOneWithoutMembersInput
+  recentMoviments?: Prisma.RecentMovimentCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberUncheckedCreateWithoutSnapshotInput = {
@@ -577,6 +603,7 @@ export type AccountMemberUncheckedCreateWithoutSnapshotInput = {
   updatedAt?: Date | string
   userId: string
   accountId: string
+  recentMoviments?: Prisma.RecentMovimentUncheckedCreateNestedManyWithoutAccountMemberInput
 }
 
 export type AccountMemberCreateOrConnectWithoutSnapshotInput = {
@@ -602,6 +629,7 @@ export type AccountMemberUpdateWithoutSnapshotInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   account?: Prisma.AccountUpdateOneRequiredWithoutMembersNestedInput
+  recentMoviments?: Prisma.RecentMovimentUpdateManyWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberUncheckedUpdateWithoutSnapshotInput = {
@@ -611,6 +639,63 @@ export type AccountMemberUncheckedUpdateWithoutSnapshotInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  recentMoviments?: Prisma.RecentMovimentUncheckedUpdateManyWithoutAccountMemberNestedInput
+}
+
+export type AccountMemberCreateWithoutRecentMovimentsInput = {
+  id?: string
+  role?: $Enums.AccountMemberRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  account: Prisma.AccountCreateNestedOneWithoutMembersInput
+  snapshot?: Prisma.SnapshotCreateNestedOneWithoutAccountMemberInput
+}
+
+export type AccountMemberUncheckedCreateWithoutRecentMovimentsInput = {
+  id?: string
+  role?: $Enums.AccountMemberRole
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userId: string
+  accountId: string
+  snapshot?: Prisma.SnapshotUncheckedCreateNestedOneWithoutAccountMemberInput
+}
+
+export type AccountMemberCreateOrConnectWithoutRecentMovimentsInput = {
+  where: Prisma.AccountMemberWhereUniqueInput
+  create: Prisma.XOR<Prisma.AccountMemberCreateWithoutRecentMovimentsInput, Prisma.AccountMemberUncheckedCreateWithoutRecentMovimentsInput>
+}
+
+export type AccountMemberUpsertWithoutRecentMovimentsInput = {
+  update: Prisma.XOR<Prisma.AccountMemberUpdateWithoutRecentMovimentsInput, Prisma.AccountMemberUncheckedUpdateWithoutRecentMovimentsInput>
+  create: Prisma.XOR<Prisma.AccountMemberCreateWithoutRecentMovimentsInput, Prisma.AccountMemberUncheckedCreateWithoutRecentMovimentsInput>
+  where?: Prisma.AccountMemberWhereInput
+}
+
+export type AccountMemberUpdateToOneWithWhereWithoutRecentMovimentsInput = {
+  where?: Prisma.AccountMemberWhereInput
+  data: Prisma.XOR<Prisma.AccountMemberUpdateWithoutRecentMovimentsInput, Prisma.AccountMemberUncheckedUpdateWithoutRecentMovimentsInput>
+}
+
+export type AccountMemberUpdateWithoutRecentMovimentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumAccountMemberRoleFieldUpdateOperationsInput | $Enums.AccountMemberRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  account?: Prisma.AccountUpdateOneRequiredWithoutMembersNestedInput
+  snapshot?: Prisma.SnapshotUpdateOneWithoutAccountMemberNestedInput
+}
+
+export type AccountMemberUncheckedUpdateWithoutRecentMovimentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumAccountMemberRoleFieldUpdateOperationsInput | $Enums.AccountMemberRole
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.StringFieldUpdateOperationsInput | string
+  snapshot?: Prisma.SnapshotUncheckedUpdateOneWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberCreateManyUserInput = {
@@ -628,6 +713,7 @@ export type AccountMemberUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   account?: Prisma.AccountUpdateOneRequiredWithoutMembersNestedInput
   snapshot?: Prisma.SnapshotUpdateOneWithoutAccountMemberNestedInput
+  recentMoviments?: Prisma.RecentMovimentUpdateManyWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberUncheckedUpdateWithoutUserInput = {
@@ -637,6 +723,7 @@ export type AccountMemberUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   snapshot?: Prisma.SnapshotUncheckedUpdateOneWithoutAccountMemberNestedInput
+  recentMoviments?: Prisma.RecentMovimentUncheckedUpdateManyWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberUncheckedUpdateManyWithoutUserInput = {
@@ -662,6 +749,7 @@ export type AccountMemberUpdateWithoutAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   snapshot?: Prisma.SnapshotUpdateOneWithoutAccountMemberNestedInput
+  recentMoviments?: Prisma.RecentMovimentUpdateManyWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberUncheckedUpdateWithoutAccountInput = {
@@ -671,6 +759,7 @@ export type AccountMemberUncheckedUpdateWithoutAccountInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   snapshot?: Prisma.SnapshotUncheckedUpdateOneWithoutAccountMemberNestedInput
+  recentMoviments?: Prisma.RecentMovimentUncheckedUpdateManyWithoutAccountMemberNestedInput
 }
 
 export type AccountMemberUncheckedUpdateManyWithoutAccountInput = {
@@ -681,6 +770,35 @@ export type AccountMemberUncheckedUpdateManyWithoutAccountInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
+
+/**
+ * Count Type AccountMemberCountOutputType
+ */
+
+export type AccountMemberCountOutputType = {
+  recentMoviments: number
+}
+
+export type AccountMemberCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  recentMoviments?: boolean | AccountMemberCountOutputTypeCountRecentMovimentsArgs
+}
+
+/**
+ * AccountMemberCountOutputType without action
+ */
+export type AccountMemberCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountMemberCountOutputType
+   */
+  select?: Prisma.AccountMemberCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * AccountMemberCountOutputType without action
+ */
+export type AccountMemberCountOutputTypeCountRecentMovimentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RecentMovimentWhereInput
+}
 
 
 export type AccountMemberSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -693,6 +811,8 @@ export type AccountMemberSelect<ExtArgs extends runtime.Types.Extensions.Interna
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
   snapshot?: boolean | Prisma.AccountMember$snapshotArgs<ExtArgs>
+  recentMoviments?: boolean | Prisma.AccountMember$recentMovimentsArgs<ExtArgs>
+  _count?: boolean | Prisma.AccountMemberCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["accountMember"]>
 
 export type AccountMemberSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -731,6 +851,8 @@ export type AccountMemberInclude<ExtArgs extends runtime.Types.Extensions.Intern
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   account?: boolean | Prisma.AccountDefaultArgs<ExtArgs>
   snapshot?: boolean | Prisma.AccountMember$snapshotArgs<ExtArgs>
+  recentMoviments?: boolean | Prisma.AccountMember$recentMovimentsArgs<ExtArgs>
+  _count?: boolean | Prisma.AccountMemberCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AccountMemberIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -747,6 +869,7 @@ export type $AccountMemberPayload<ExtArgs extends runtime.Types.Extensions.Inter
     user: Prisma.$UserPayload<ExtArgs>
     account: Prisma.$AccountPayload<ExtArgs>
     snapshot: Prisma.$SnapshotPayload<ExtArgs> | null
+    recentMoviments: Prisma.$RecentMovimentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1152,6 +1275,7 @@ export interface Prisma__AccountMemberClient<T, Null = never, ExtArgs extends ru
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   account<T extends Prisma.AccountDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AccountDefaultArgs<ExtArgs>>): Prisma.Prisma__AccountClient<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   snapshot<T extends Prisma.AccountMember$snapshotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AccountMember$snapshotArgs<ExtArgs>>): Prisma.Prisma__SnapshotClient<runtime.Types.Result.GetResult<Prisma.$SnapshotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  recentMoviments<T extends Prisma.AccountMember$recentMovimentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AccountMember$recentMovimentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecentMovimentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1599,6 +1723,30 @@ export type AccountMember$snapshotArgs<ExtArgs extends runtime.Types.Extensions.
    */
   include?: Prisma.SnapshotInclude<ExtArgs> | null
   where?: Prisma.SnapshotWhereInput
+}
+
+/**
+ * AccountMember.recentMoviments
+ */
+export type AccountMember$recentMovimentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RecentMoviment
+   */
+  select?: Prisma.RecentMovimentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RecentMoviment
+   */
+  omit?: Prisma.RecentMovimentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RecentMovimentInclude<ExtArgs> | null
+  where?: Prisma.RecentMovimentWhereInput
+  orderBy?: Prisma.RecentMovimentOrderByWithRelationInput | Prisma.RecentMovimentOrderByWithRelationInput[]
+  cursor?: Prisma.RecentMovimentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RecentMovimentScalarFieldEnum | Prisma.RecentMovimentScalarFieldEnum[]
 }
 
 /**

@@ -31,5 +31,7 @@ export const queryKeys = {
       [...queryKeys.metrics.all, "chart", range] as const,
     installments: (year: number) =>
       [...queryKeys.metrics.all, "installments", year] as const,
+    recentMoviments: (page = 1, perPage = 10) =>
+      [...queryKeys.metrics.all, "recent-moviments", page, perPage] as const,
   },
 }

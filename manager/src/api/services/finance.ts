@@ -16,6 +16,7 @@ import {
   MetricsChartRange,
   MetricsChartResponse,
   InstallmentChartResponse,
+  RecentMovimentsListResponse,
 } from "../types"
 
 export async function fetchGoals(page = 1) {
@@ -128,6 +129,14 @@ export async function fetchInstallmentChart(year: number) {
   const { data } = await api.get<InstallmentChartResponse>(
     "/metrics/installments-chart",
     { params: { year } },
+  )
+  return data
+}
+
+export async function fetchRecentMoviments(page = 1, perPage = 10) {
+  const { data } = await api.get<RecentMovimentsListResponse>(
+    "/metrics/recent-moviments",
+    { params: { page, perPage } },
   )
   return data
 }

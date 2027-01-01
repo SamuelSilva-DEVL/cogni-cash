@@ -394,7 +394,8 @@ export const ModelName = {
   Budget: 'Budget',
   Goal: 'Goal',
   GoalContribution: 'GoalContribution',
-  Snapshot: 'Snapshot'
+  Snapshot: 'Snapshot',
+  RecentMoviment: 'RecentMoviment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -410,7 +411,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "whitelabel" | "user" | "account" | "accountMember" | "memberInvite" | "category" | "transaction" | "budget" | "goal" | "goalContribution" | "snapshot"
+    modelProps: "whitelabel" | "user" | "account" | "accountMember" | "memberInvite" | "category" | "transaction" | "budget" | "goal" | "goalContribution" | "snapshot" | "recentMoviment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1228,6 +1229,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RecentMoviment: {
+      payload: Prisma.$RecentMovimentPayload<ExtArgs>
+      fields: Prisma.RecentMovimentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RecentMovimentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RecentMovimentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>
+        }
+        findFirst: {
+          args: Prisma.RecentMovimentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RecentMovimentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>
+        }
+        findMany: {
+          args: Prisma.RecentMovimentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>[]
+        }
+        create: {
+          args: Prisma.RecentMovimentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>
+        }
+        createMany: {
+          args: Prisma.RecentMovimentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RecentMovimentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>[]
+        }
+        delete: {
+          args: Prisma.RecentMovimentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>
+        }
+        update: {
+          args: Prisma.RecentMovimentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>
+        }
+        deleteMany: {
+          args: Prisma.RecentMovimentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RecentMovimentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RecentMovimentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>[]
+        }
+        upsert: {
+          args: Prisma.RecentMovimentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RecentMovimentPayload>
+        }
+        aggregate: {
+          args: Prisma.RecentMovimentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRecentMoviment>
+        }
+        groupBy: {
+          args: Prisma.RecentMovimentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecentMovimentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RecentMovimentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RecentMovimentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1422,6 +1497,21 @@ export const SnapshotScalarFieldEnum = {
 } as const
 
 export type SnapshotScalarFieldEnum = (typeof SnapshotScalarFieldEnum)[keyof typeof SnapshotScalarFieldEnum]
+
+
+export const RecentMovimentScalarFieldEnum = {
+  id: 'id',
+  description: 'description',
+  amount: 'amount',
+  date: 'date',
+  expenseKind: 'expenseKind',
+  transactionType: 'transactionType',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  accountMemberId: 'accountMemberId'
+} as const
+
+export type RecentMovimentScalarFieldEnum = (typeof RecentMovimentScalarFieldEnum)[keyof typeof RecentMovimentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1699,6 +1789,7 @@ export type GlobalOmitConfig = {
   goal?: Prisma.GoalOmit
   goalContribution?: Prisma.GoalContributionOmit
   snapshot?: Prisma.SnapshotOmit
+  recentMoviment?: Prisma.RecentMovimentOmit
 }
 
 /* Types for Logging */

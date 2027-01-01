@@ -5,6 +5,7 @@ import { SummaryCards } from "@/src/components/dashboard/SummaryCards"
 import { InstallmentsChart } from "@/src/components/dashboard/InstallmentsChart"
 import { VariableExpensesChart } from "@/src/components/dashboard/VariableExpensesChart"
 import { GoalsGrid } from "@/src/components/dashboard/GoalsGrid"
+import { RecentMovimentsTable } from "@/src/components/dashboard/RecentMovimentsTable"
 import { ExpenseCategoriesTable } from "@/src/components/dashboard/ExpenseCategoriesTable"
 
 export default function DashboardPage() {
@@ -26,6 +27,8 @@ export default function DashboardPage() {
         <FinancialHealthCard />
         <ExpenseCategoriesTable />
       </div>
+
+      <RecentMovimentsTable />
 
       <GoalsGrid />
     </div>

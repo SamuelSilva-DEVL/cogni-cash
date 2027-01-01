@@ -43,10 +43,10 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  whitelabel          Whitelabel     @relation(fields: [whitelabelId], references: [id], onDelete: Cascade)
+  whitelabel          Whitelabel      @relation(fields: [whitelabelId], references: [id], onDelete: Cascade)
   memberships         AccountMember[]
-  createdTransactions Transaction[]  @relation("transaction_creator")
-  sentInvites         MemberInvite[] @relation("sent_invites")
+  createdTransactions Transaction[]   @relation("transaction_creator")
+  sentInvites         MemberInvite[]  @relation("sent_invites")
 
   @@unique([whitelabelId, email])
   @@map("users")
@@ -78,13 +78,14 @@ model AccountMember {
   createdAt DateTime          @default(now()) @map("created_at")
   updatedAt DateTime          @updatedAt @map("updated_at")
 
-  userId    String @map("user_id")
-  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   accountId String  @map("account_id")
   account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
-  snapshot Snapshot?
+  snapshot        Snapshot?
+  recentMoviments RecentMoviment[]
 
   @@unique([userId, accountId])
   @@map("account_members")
@@ -99,7 +100,7 @@ model MemberInvite {
   acceptedAt DateTime?         @map("accepted_at")
   createdAt  DateTime          @default(now()) @map("created_at")
 
-  accountId    String @map("account_id")
+  accountId    String     @map("account_id")
   account      Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
   whitelabelId String     @map("whitelabel_id")
   whitelabel   Whitelabel @relation(fields: [whitelabelId], references: [id], onDelete: Cascade)
@@ -253,4 +254,22 @@ model Snapshot {
   updatedAt DateTime @updatedAt
 
   @@map("snapshots")
+}
+
+model RecentMoviment {
+  id              String           @id @default(uuid())
+  description     String
+  amount          Decimal          @db.Decimal(10, 2)
+  date            DateTime
+  expenseKind     expenseKind?
+  transactionType transactionType
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt
+
+  accountMemberId String        @map("account_member_id")
+  accountMember   AccountMember @relation(fields: [accountMemberId], references: [id], onDelete: Cascade)
+
+  @@index([accountMemberId, date])
+  @@map("recent_moviments")
 }
