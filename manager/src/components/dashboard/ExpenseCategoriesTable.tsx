@@ -8,11 +8,10 @@ import {
   SelectValue,
 } from "@/src/components/ui/select"
 import { Skeleton } from "@/src/components/ui/skeleton"
-import {
-  CATEGORY_EXPENSES_PAGE_SIZE,
-  currentMonthDateRange,
-} from "@/src/hooks/use-financial-summary"
+import { CATEGORY_EXPENSES_PAGE_SIZE } from "@/src/hooks/use-financial-summary"
+import { dashboardTransactionDates } from "@/src/lib/dashboard-dates"
 import { useExpenses, useSubscriptions } from "@/src/hooks/use-transactions"
+import type { DashboardDateFilter } from "@/src/api/types"
 import { getCategoryExpenses } from "@/src/lib/financial-calculations"
 import { formatCurrency } from "@/src/lib/utils"
 import { CATEGORY_LABELS } from "@/src/lib/mockData"
@@ -59,9 +58,13 @@ function subscriptionAsExpense(subscription: Subscription): Expense {
   }
 }
 
-export const ExpenseCategoriesTable = () => {
+export const ExpenseCategoriesTable = ({
+  dates = {},
+}: {
+  dates?: DashboardDateFilter
+}) => {
   const [filter, setFilter] = useState<SpendingFilter>("all")
-  const monthRange = currentMonthDateRange()
+  const monthRange = dashboardTransactionDates(dates)
   const expenseKind = filter === "fixo" || filter === "variavel" || filter === "parcelado"
     ? EXPENSE_KIND[filter]
     : undefined

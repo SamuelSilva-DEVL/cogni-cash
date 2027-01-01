@@ -1,6 +1,11 @@
 import { useMemo } from "react"
 import { useGoals } from "@/src/hooks/use-goals"
 import { useExpenses, useReceipts } from "@/src/hooks/use-transactions"
+import type { DashboardDateFilter } from "@/src/api/types"
+import {
+  currentMonthDateRange,
+  dashboardTransactionDates,
+} from "@/src/lib/dashboard-dates"
 import {
   getCategoryExpenses,
   getFinancialHealth,
@@ -10,22 +15,13 @@ import {
 
 export const CATEGORY_EXPENSES_PAGE_SIZE = 100
 
-export function currentMonthDateRange(now = new Date()) {
-  const year = now.getFullYear()
-  const month = now.getMonth()
-  const lastDay = new Date(year, month + 1, 0).getDate()
-  const pad = (value: number) => String(value).padStart(2, "0")
+export { currentMonthDateRange }
 
-  return {
-    dateFrom: `${year}-${pad(month + 1)}-01`,
-    dateTo: `${year}-${pad(month + 1)}-${pad(lastDay)}`,
-  }
-}
-
-export function useFinancialSummary() {
+export function useFinancialSummary(dates: DashboardDateFilter = {}) {
   const goalsQuery = useGoals()
-  const expensesQuery = useExpenses(1, CATEGORY_EXPENSES_PAGE_SIZE, currentMonthDateRange())
-  const receiptsQuery = useReceipts()
+  const transactionDates = dashboardTransactionDates(dates)
+  const expensesQuery = useExpenses(1, CATEGORY_EXPENSES_PAGE_SIZE, transactionDates)
+  const receiptsQuery = useReceipts(1, CATEGORY_EXPENSES_PAGE_SIZE, transactionDates)
 
   const summary = useMemo(() => {
     const goalsData = goalsQuery.data ?? []

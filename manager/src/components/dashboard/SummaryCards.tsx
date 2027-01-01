@@ -2,14 +2,15 @@ import React from "react"
 import { Card, CardContent } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useMonthlySummary } from "@/src/hooks/use-monthly-summary"
+import type { DashboardDateFilter } from "@/src/api/types"
 import { formatCurrency } from "@/src/lib/utils"
 import { TrendingDown, TrendingUp, DollarSign, Repeat, Wallet } from "lucide-react"
 import { cn } from "@/src/lib/utils"
 
 const emptyMetric = { total: 0, percentage: 0, metrics: "" }
 
-export const SummaryCards = () => {
-  const { data, isLoading, isError } = useMonthlySummary()
+export const SummaryCards = ({ dates = {} }: { dates?: DashboardDateFilter }) => {
+  const { data, isLoading, isError } = useMonthlySummary(dates)
 
   const incomes = data?.incomes ?? emptyMetric
   const fixedExpenses = data?.fixedExpenses ?? emptyMetric

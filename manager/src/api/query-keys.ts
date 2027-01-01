@@ -1,4 +1,4 @@
-import type { TransactionQueryFilters } from "@/src/api/types"
+import type { DashboardDateFilter, TransactionQueryFilters } from "@/src/api/types"
 
 export const queryKeys = {
   goals: {
@@ -26,10 +26,11 @@ export const queryKeys = {
   },
   metrics: {
     all: ["metrics"] as const,
-    monthlySummary: () => [...queryKeys.metrics.all, "monthly-summary"] as const,
-    chart: (range: "DAY" | "WEEK" | "MONTH") =>
-      [...queryKeys.metrics.all, "chart", range] as const,
-    installments: (year: number) =>
-      [...queryKeys.metrics.all, "installments", year] as const,
+    monthlySummary: (dates: DashboardDateFilter = {}) =>
+      [...queryKeys.metrics.all, "monthly-summary", dates] as const,
+    chart: (range: "DAY" | "WEEK" | "MONTH", dates: DashboardDateFilter = {}) =>
+      [...queryKeys.metrics.all, "chart", range, dates] as const,
+    installments: (year: number, dates: DashboardDateFilter = {}) =>
+      [...queryKeys.metrics.all, "installments", year, dates] as const,
   },
 }

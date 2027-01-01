@@ -23,7 +23,7 @@ import {
 } from "@/src/components/ui/select"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useMetricsChart } from "@/src/hooks/use-metrics-chart"
-import type { MetricsChartRange } from "@/src/api/types"
+import type { DashboardDateFilter, MetricsChartRange } from "@/src/api/types"
 import { formatCurrency } from "@/src/lib/utils"
 
 const chartConfig = {
@@ -48,9 +48,13 @@ const rangeCopy: Record<MetricsChartRange, { label: string; description: string 
   },
 }
 
-export function VariableExpensesChart() {
+export function VariableExpensesChart({
+  dates = {},
+}: {
+  dates?: DashboardDateFilter
+}) {
   const [range, setRange] = useState<MetricsChartRange>("MONTH")
-  const { data, isLoading, isError } = useMetricsChart(range)
+  const { data, isLoading, isError } = useMetricsChart(range, dates)
   const points = data?.transactions ?? []
   const total = points.reduce((sum, point) => sum + Number(point.total), 0)
 

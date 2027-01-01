@@ -16,7 +16,14 @@ import {
   MetricsChartRange,
   MetricsChartResponse,
   InstallmentChartResponse,
+  DashboardDateFilter,
 } from "../types"
+
+function dateParams(dates: DashboardDateFilter = {}) {
+  return Object.fromEntries(
+    Object.entries(dates).filter(([, value]) => value),
+  )
+}
 
 export async function fetchGoals(page = 1) {
   const { data } = await api.get<GoalsListResponse>("/goals", {
@@ -111,23 +118,31 @@ export async function deleteBudget(id: string) {
   await api.delete(`/budgets/${id}`)
 }
 
-export async function fetchMonthlySummary() {
-  const { data } = await api.get<MonthlySummary>("/metrics/monthly-summary")
+export async function fetchMonthlySummary(dates: DashboardDateFilter = {}) {
+  const { data } = await api.get<MonthlySummary>("/metrics/monthly-summary", {
+    params: dateParams(dates),
+  })
   return data
 }
 
-export async function fetchMetricsChart(range: MetricsChartRange) {
+export async function fetchMetricsChart(
+  range: MetricsChartRange,
+  dates: DashboardDateFilter = {},
+) {
   const { data } = await api.get<MetricsChartResponse>(
     "/transactions/metrics-chart",
-    { params: { range } },
+    { params: { range, ...dateParams(dates) } },
   )
   return data
 }
 
-export async function fetchInstallmentChart(year: number) {
+export async function fetchInstallmentChart(
+  year: number,
+  dates: DashboardDateFilter = {},
+) {
   const { data } = await api.get<InstallmentChartResponse>(
     "/metrics/installments-chart",
-    { params: { year } },
+    { params: { year, ...dateParams(dates) } },
   )
   return data
 }

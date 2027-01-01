@@ -7,6 +7,7 @@ import { RolesGuard } from "@/auth/roles.guard";
 import { ZodValidationPipe } from "@/pipes/zod-validation-pipe";
 import { AccountContextService } from "@/services/account-context.service";
 import { GetInstallmentChartService } from "@/services/metrics/get-installment-chart";
+import { optionalQueryDateSchema } from "@/utils/query-filters";
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -26,6 +27,8 @@ const querySchema = z.object({
     },
     z.coerce.number().int().min(2000).max(2100).optional(),
   ),
+  dateFrom: optionalQueryDateSchema,
+  dateTo: optionalQueryDateSchema,
 });
 
 type QuerySchema = z.infer<typeof querySchema>;
@@ -47,9 +50,11 @@ export class InstallmentChartController {
   @ApiOperation({
     summary: "Parcelas de um ano agrupadas por mês",
     description:
-      "Sem year, usa o ano corrente em America/Sao_Paulo. Cada mês traz a soma dos valores da parcela, a quantidade de parcelas com vencimento naquele mês e a lista com descrição e valor de cada uma. years lista os anos disponíveis no filtro.",
+      "Sem year, usa o ano corrente em America/Sao_Paulo. Sem dateFrom/dateTo, mantém o ano selecionado. Com datas, agrupa as parcelas dos meses do intervalo. Cada mês traz a soma dos valores da parcela, a quantidade de parcelas com vencimento naquele mês e a lista com descrição e valor de cada uma. years lista os anos disponíveis no filtro.",
   })
   @ApiQuery({ name: "year", required: false, example: 2026 })
+  @ApiQuery({ name: "dateFrom", required: false, example: "2026-12-01" })
+  @ApiQuery({ name: "dateTo", required: false, example: "2026-12-31" })
   @ApiResponse({
     status: 200,
     description: "Doze meses do ano corrente, em America/Sao_Paulo",
@@ -84,6 +89,9 @@ export class InstallmentChartController {
     @Query(queryValidationPipe) query: QuerySchema,
   ) {
     const account = await this.accountContext.resolve(user);
-    return this.installmentChart.execute(account.accountId, query.year);
+    return this.installmentChart.execute(account.accountId, query.year, new Date(), {
+      dateFrom: query.dateFrom,
+      dateTo: query.dateTo,
+    });
   }
 }

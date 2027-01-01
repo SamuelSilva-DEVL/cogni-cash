@@ -123,7 +123,35 @@ export function formatIsoDate(date: CalendarDate) {
  * `start`/`end` feed the series. `from`/`through` limit which days count.
  * A week that touches the month is clipped to day 1 and the last day.
  */
-export function getChartBucketBounds(range: ChartRange, now = new Date()) {
+export function getChartBucketBounds(
+  range: ChartRange,
+  now = new Date(),
+  custom?: { from: CalendarDate; through: CalendarDate },
+) {
+  if (custom) {
+    const { from, through } = custom
+
+    if (range === "DAY") {
+      return { start: from, end: through, from, through }
+    }
+
+    if (range === "WEEK") {
+      return {
+        start: startOfIsoWeek(from),
+        end: startOfIsoWeek(through),
+        from,
+        through,
+      }
+    }
+
+    return {
+      start: { year: from.year, month: from.month, day: 1 },
+      end: { year: through.year, month: through.month, day: 1 },
+      from,
+      through,
+    }
+  }
+
   const today = calendarDateInSaoPaulo(now)
 
   if (range === "DAY") {

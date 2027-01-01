@@ -2,9 +2,12 @@ import { PrismaService } from "@/prisma/prisma.service";
 import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service";
 import {
   buildInstallmentChart,
+  buildInstallmentChartForMonths,
   listInstallmentChartYears,
+  monthsBetween,
   type InstallmentChartSource,
 } from "@/utils/installment-chart";
+import { resolveDashboardDateRange } from "@/utils/dashboard-date-range";
 import { getCurrentYearMonth, getMonthDateRange } from "@/utils/timezone-date";
 import { Injectable } from "@nestjs/common";
 
@@ -15,13 +18,31 @@ export class GetInstallmentChartService {
     private recurring: EnsureRecurringTransactionsService,
   ) {}
 
-  async execute(accountId: string, year?: number, now = new Date()) {
+  async execute(
+    accountId: string,
+    year?: number,
+    now = new Date(),
+    dates?: { dateFrom?: string; dateTo?: string },
+  ) {
     const current = getCurrentYearMonth(now);
+    const hasDateFilter = Boolean(dates?.dateFrom || dates?.dateTo);
     const selectedYear = year ?? current.year;
-    await this.recurring.ensureUpTo(accountId, selectedYear, 12);
+    const range = hasDateFilter
+      ? resolveDashboardDateRange(dates?.dateFrom, dates?.dateTo, now)
+      : null;
+    const selectedMonths = range
+      ? monthsBetween(range.from, range.through)
+      : null;
+    const ensureYear = range ? range.through.year : selectedYear;
+    const ensureMonth = range ? range.through.month : 12;
+    await this.recurring.ensureUpTo(accountId, ensureYear, ensureMonth);
 
-    const yearStart = getMonthDateRange(1, selectedYear).periodStart;
-    const yearEnd = getMonthDateRange(12, selectedYear).periodEnd;
+    const yearStart = range
+      ? range.periodStart
+      : getMonthDateRange(1, selectedYear).periodStart;
+    const yearEnd = range
+      ? range.periodEnd
+      : getMonthDateRange(12, selectedYear).periodEnd;
 
     const transactions = await this.prisma.transaction.findMany({
       where: {
@@ -78,14 +99,16 @@ export class GetInstallmentChartService {
     });
 
     return {
-      year: selectedYear,
+      year: range ? range.from.year : selectedYear,
       years: listInstallmentChartYears(
         bounds._min.installmentStartsAt,
         bounds._max.installmentEndsAt,
         current.year,
-        selectedYear,
+        range ? range.from.year : selectedYear,
       ),
-      months: buildInstallmentChart(sources, selectedYear),
+      months: selectedMonths
+        ? buildInstallmentChartForMonths(sources, selectedMonths)
+        : buildInstallmentChart(sources, selectedYear),
     };
   }
 }

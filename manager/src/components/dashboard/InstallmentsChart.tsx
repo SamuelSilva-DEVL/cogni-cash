@@ -22,7 +22,11 @@ import {
 } from "@/src/components/ui/select"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useInstallmentChart } from "@/src/hooks/use-installment-chart"
-import type { InstallmentChartItem, InstallmentChartMonth } from "@/src/api/types"
+import type {
+  DashboardDateFilter,
+  InstallmentChartItem,
+  InstallmentChartMonth,
+} from "@/src/api/types"
 import { formatCurrency } from "@/src/lib/utils"
 
 const chartConfig = {
@@ -90,9 +94,13 @@ function InstallmentTooltip({
   )
 }
 
-export function InstallmentsChart() {
+export function InstallmentsChart({
+  dates = {},
+}: {
+  dates?: DashboardDateFilter
+}) {
   const [year, setYear] = useState(currentYearInSaoPaulo)
-  const { data, isLoading, isError } = useInstallmentChart(year)
+  const { data, isLoading, isError } = useInstallmentChart(year, dates)
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null)
   const points = data?.months ?? []
   const years = [...new Set([...(data?.years ?? []), year])].sort(

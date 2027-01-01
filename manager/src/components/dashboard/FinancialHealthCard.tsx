@@ -8,6 +8,7 @@ import {
 } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useFinancialSummary } from "@/src/hooks/use-financial-summary"
+import type { DashboardDateFilter } from "@/src/api/types"
 import { Activity, TrendingUp, TrendingDown, AlertCircle, HelpCircle } from "lucide-react"
 import { cn } from "@/src/lib/utils"
 
@@ -35,8 +36,12 @@ function MetricLabel({
   )
 }
 
-export const FinancialHealthCard = () => {
-  const { financialHealth: health, isLoading } = useFinancialSummary()
+export const FinancialHealthCard = ({
+  dates = {},
+}: {
+  dates?: DashboardDateFilter
+}) => {
+  const { financialHealth: health, isLoading } = useFinancialSummary(dates)
   const [showFormula, setShowFormula] = useState(false)
 
   const statusConfig = {
