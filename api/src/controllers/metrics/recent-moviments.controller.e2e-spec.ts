@@ -1,5 +1,6 @@
 import { AppModule } from "@/app.module"
 import { PrismaService } from "@/prisma/prisma.service"
+import { getCurrentYearMonth, shiftMonth } from "@/utils/timezone-date"
 import { INestApplication } from "@nestjs/common"
 import { JwtService } from "@nestjs/jwt"
 import { Test } from "@nestjs/testing"
@@ -30,7 +31,7 @@ describe("Recent Moviments (e2e)", () => {
     await app.init()
   })
 
-  test("[POST] /transactions registers recent moviments", async () => {
+  test("[GET] /metrics/recent-moviments lists transactions with creator name", async () => {
     const setup = await createTitularWithWhitelabel(prisma, {
       email: `recent-${Date.now()}@example.com`,
     })
@@ -44,7 +45,7 @@ describe("Recent Moviments (e2e)", () => {
         amount: 1800,
         date: "2026-09-29T12:00:00.000Z",
         type: "EXPENSE",
-        expenseKind: "FIXED",
+        expenseKind: "VARIABLE",
         categoryName: "Moradia",
       })
 
@@ -58,7 +59,7 @@ describe("Recent Moviments (e2e)", () => {
         amount: 5000,
         date: "2026-09-30T12:00:00.000Z",
         type: "INCOME",
-        recurrence: "MONTHLY",
+        recurrence: "ONCE",
         source: "Trabalho",
       })
 
@@ -79,25 +80,17 @@ describe("Recent Moviments (e2e)", () => {
     })
     expect(response.body.recentMoviments[0]).toMatchObject({
       description: "Salário",
-      transactionType: "INCOME",
+      amount: "5000",
+      type: "INCOME",
       expenseKind: null,
-      accountMember: {
-        role: "OWNER",
-        user: {
-          name: "John Doe",
-        },
-      },
+      createdByName: "John Doe",
     })
-    expect(response.body.recentMoviments[0].accountMemberId).toBeUndefined()
     expect(response.body.recentMoviments[1]).toMatchObject({
       description: "Aluguel",
-      transactionType: "EXPENSE",
-      expenseKind: "FIXED",
-      accountMember: {
-        user: {
-          name: "John Doe",
-        },
-      },
+      amount: "1800",
+      type: "EXPENSE",
+      expenseKind: "VARIABLE",
+      createdByName: "John Doe",
     })
   })
 
@@ -154,6 +147,150 @@ describe("Recent Moviments (e2e)", () => {
       returned: 1,
       hasNextPage: false,
     })
+  })
+
+  test("[GET] /metrics/recent-moviments follows update and delete", async () => {
+    const setup = await createTitularWithWhitelabel(prisma, {
+      email: `recent-sync-${Date.now()}@example.com`,
+    })
+    const accessToken = signAccessToken(jwt, setup)
+
+    const created = await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Aluguel",
+        amount: 1800,
+        date: "2026-09-29T12:00:00.000Z",
+        type: "EXPENSE",
+        expenseKind: "VARIABLE",
+        categoryName: "Moradia",
+      })
+
+    expect(created.statusCode).toBe(201)
+
+    const updated = await request(app.getHttpServer())
+      .patch(`/transactions/${created.body.id}`)
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Aluguel",
+        amount: 1900,
+        date: "2026-09-29T12:00:00.000Z",
+        type: "EXPENSE",
+        expenseKind: "VARIABLE",
+        categoryName: "Moradia",
+      })
+
+    expect(updated.statusCode).toBe(200)
+
+    const afterUpdate = await request(app.getHttpServer())
+      .get("/metrics/recent-moviments")
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(afterUpdate.statusCode).toBe(200)
+    expect(afterUpdate.body.recentMoviments).toHaveLength(1)
+    expect(afterUpdate.body.recentMoviments[0]).toMatchObject({
+      description: "Aluguel",
+      amount: "1900",
+    })
+
+    const deleted = await request(app.getHttpServer())
+      .delete(`/transactions/${created.body.id}`)
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(deleted.statusCode).toBe(200)
+
+    const afterDelete = await request(app.getHttpServer())
+      .get("/metrics/recent-moviments")
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(afterDelete.statusCode).toBe(200)
+    expect(afterDelete.body.recentMoviments).toHaveLength(0)
+  })
+
+  test("[GET] /metrics/recent-moviments includes materialized recurring rows", async () => {
+    const setup = await createTitularWithWhitelabel(prisma, {
+      email: `recent-recurring-${Date.now()}@example.com`,
+    })
+    const accessToken = signAccessToken(jwt, setup)
+    const current = getCurrentYearMonth()
+    const previous = shiftMonth(current.year, current.month, -1)
+    const previousDate = `${previous.year}-${String(previous.month).padStart(2, "0")}-10T12:00:00.000Z`
+
+    const created = await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Salário",
+        amount: 5000,
+        date: previousDate,
+        type: "INCOME",
+        recurrence: "MONTHLY",
+        source: "Trabalho",
+      })
+
+    expect(created.statusCode).toBe(201)
+
+    const response = await request(app.getHttpServer())
+      .get("/metrics/recent-moviments")
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(response.statusCode).toBe(200)
+    expect(response.body.recentMoviments.length).toBeGreaterThanOrEqual(2)
+    expect(
+      response.body.recentMoviments.map(
+        (item: { description: string }) => item.description,
+      ),
+    ).toEqual(expect.arrayContaining(["Salário"]))
+    expect(response.body.recentMoviments[0].createdByName).toBe("John Doe")
+  })
+
+  test("[GET] /metrics/recent-moviments keeps other accounts out", async () => {
+    const setup = await createTitularWithWhitelabel(prisma, {
+      email: `recent-owner-${Date.now()}@example.com`,
+    })
+    const other = await createTitularWithWhitelabel(prisma, {
+      email: `recent-other-${Date.now()}@example.com`,
+    })
+    const accessToken = signAccessToken(jwt, setup)
+    const otherToken = signAccessToken(jwt, other)
+
+    const created = await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Conta A",
+        amount: 50,
+        date: "2026-09-10T12:00:00.000Z",
+        type: "EXPENSE",
+        expenseKind: "VARIABLE",
+      })
+
+    expect(created.statusCode).toBe(201)
+
+    const otherCreated = await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${otherToken}`)
+      .send({
+        description: "Conta B",
+        amount: 80,
+        date: "2026-09-11T12:00:00.000Z",
+        type: "EXPENSE",
+        expenseKind: "VARIABLE",
+      })
+
+    expect(otherCreated.statusCode).toBe(201)
+
+    const response = await request(app.getHttpServer())
+      .get("/metrics/recent-moviments")
+      .set("Authorization", `Bearer ${accessToken}`)
+
+    expect(response.statusCode).toBe(200)
+    expect(
+      response.body.recentMoviments.map(
+        (item: { description: string }) => item.description,
+      ),
+    ).toEqual(["Conta A"])
   })
 
   afterAll(async () => {

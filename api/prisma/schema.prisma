@@ -84,8 +84,7 @@ model AccountMember {
   accountId String  @map("account_id")
   account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
-  snapshot        Snapshot?
-  recentMoviments RecentMoviment[]
+  snapshot Snapshot?
 
   @@unique([userId, accountId])
   @@map("account_members")
@@ -254,22 +253,4 @@ model Snapshot {
   updatedAt DateTime @updatedAt
 
   @@map("snapshots")
-}
-
-model RecentMoviment {
-  id              String           @id @default(uuid())
-  description     String
-  amount          Decimal          @db.Decimal(10, 2)
-  date            DateTime
-  expenseKind     expenseKind?
-  transactionType transactionType
-
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt
-
-  accountMemberId String        @map("account_member_id")
-  accountMember   AccountMember @relation(fields: [accountMemberId], references: [id], onDelete: Cascade)
-
-  @@index([accountMemberId, date])
-  @@map("recent_moviments")
 }

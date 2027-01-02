@@ -7,12 +7,14 @@ import { RolesGuard } from "@/auth/roles.guard";
 import { ZodValidationPipe } from "@/pipes/zod-validation-pipe";
 import { PrismaService } from "@/prisma/prisma.service";
 import { AccountContextService } from "@/services/account-context.service";
+import { EnsureRecurringTransactionsService } from "@/services/recurring/ensure-recurring-transactions.service";
 import {
   pageQuerySchema,
   paginationMeta,
   paginationRange,
   perPageQuerySchema,
 } from "@/utils/pagination";
+import { getCurrentYearMonth } from "@/utils/timezone-date";
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
@@ -40,6 +42,7 @@ export class RecentMovimentsController {
   constructor(
     private accountContext: AccountContextService,
     private prisma: PrismaService,
+    private recurring: EnsureRecurringTransactionsService,
   ) {}
 
   @Get("/recent-moviments")
@@ -73,32 +76,27 @@ export class RecentMovimentsController {
   ) {
     const { page, perPage } = query;
     const account = await this.accountContext.resolve(user);
+    const current = getCurrentYearMonth();
+    await this.recurring.ensureUpTo(
+      account.accountId,
+      current.year,
+      current.month,
+    );
+
     const where = {
-      accountMember: {
-        accountId: account.accountId,
-      },
+      accountId: account.accountId,
     };
 
-    const [total, recentMoviments] = await this.prisma.$transaction([
-      this.prisma.recentMoviment.count({ where }),
-      this.prisma.recentMoviment.findMany({
+    const [total, transactions] = await this.prisma.$transaction([
+      this.prisma.transaction.count({ where }),
+      this.prisma.transaction.findMany({
         ...paginationRange(page, perPage),
         where,
-        orderBy: {
-          date: "desc",
-        },
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         include: {
-          accountMember: {
+          creator: {
             select: {
-              id: true,
-              role: true,
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                  email: true,
-                },
-              },
+              name: true,
             },
           },
         },
@@ -106,10 +104,16 @@ export class RecentMovimentsController {
     ]);
 
     return {
-      recentMoviments: recentMoviments.map(
-        ({ accountMemberId: _accountMemberId, ...moviment }) => moviment,
-      ),
-      ...paginationMeta(page, perPage, total, recentMoviments.length),
+      recentMoviments: transactions.map((transaction) => ({
+        id: transaction.id,
+        description: transaction.description,
+        amount: transaction.amount.toString(),
+        date: transaction.date.toISOString(),
+        type: transaction.type,
+        expenseKind: transaction.expenseKind,
+        createdByName: transaction.creator.name,
+      })),
+      ...paginationMeta(page, perPage, total, transactions.length),
     };
   }
 }

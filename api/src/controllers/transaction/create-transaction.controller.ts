@@ -16,7 +16,6 @@ import { type UserPayload } from "@/auth/jwt.strategy"
 import { ZodValidationPipe } from "@/pipes/zod-validation-pipe"
 import { PrismaService } from "@/prisma/prisma.service"
 import { AccountContextService } from "@/services/account-context.service"
-import { CreateMovimentDataService } from "@/services/metrics/creat-moviment-data"
 import { calculateInstallmentAmount } from "@/utils/installment"
 import { calendarDateInSaoPaulo } from "@/utils/timezone-date"
 import {
@@ -81,7 +80,6 @@ export class CreateTransactionController {
   constructor(
     private prisma: PrismaService,
     private accountContext: AccountContextService,
-    private createMovimentData: CreateMovimentDataService,
   ) {}
 
   @Post()
@@ -194,8 +192,6 @@ export class CreateTransactionController {
         category: true,
       },
     })
-
-    await this.createMovimentData.execute(transaction, context.membershipId)
 
     return {
       id: transaction.id,

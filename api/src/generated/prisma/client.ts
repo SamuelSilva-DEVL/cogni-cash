@@ -92,8 +92,3 @@ export type GoalContribution = Prisma.GoalContributionModel
  * 
  */
 export type Snapshot = Prisma.SnapshotModel
-/**
- * Model RecentMoviment
- * 
- */
-export type RecentMoviment = Prisma.RecentMovimentModel

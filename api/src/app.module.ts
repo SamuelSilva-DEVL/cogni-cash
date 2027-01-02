@@ -37,7 +37,6 @@ import { GetMonthDataService } from "./services/metrics/get-month-data";
 import { GetInstallmentChartService } from "./services/metrics/get-installment-chart";
 import { EnsureRecurringTransactionsService } from "./services/recurring/ensure-recurring-transactions.service";
 import { SnapshotService } from "./services/metrics/snapshot.service";
-import { CreateMovimentDataService } from "./services/metrics/creat-moviment-data";
 import { MonthlySummaryController } from "./controllers/metrics/monthly-summary-controller";
 import { InstallmentChartController } from "./controllers/metrics/installment-chart.controller";
 import { RecentMovimentsController } from "./controllers/metrics/recent-moviments.controller";
@@ -93,7 +92,6 @@ import { FetchTransactionsController } from "./controllers/transaction/fetch-tra
     GetInstallmentChartService,
     EnsureRecurringTransactionsService,
     SnapshotService,
-    CreateMovimentDataService,
   ],
 })
 export class AppModule {}

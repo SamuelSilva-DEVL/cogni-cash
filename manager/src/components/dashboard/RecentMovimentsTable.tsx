@@ -7,14 +7,14 @@ import { useRecentMoviments } from "@/src/hooks/use-recent-moviments"
 import type { ApiRecentMoviment } from "@/src/api/types"
 import { formatCurrency, formatDate } from "@/src/lib/utils"
 
-const TYPE_LABELS: Record<ApiRecentMoviment["transactionType"], string> = {
+const TYPE_LABELS: Record<ApiRecentMoviment["type"], string> = {
   INCOME: "Receita",
   EXPENSE: "Despesa",
   SUBSCRIPTION: "Assinatura",
 }
 
 const TYPE_TONES: Record<
-  ApiRecentMoviment["transactionType"],
+  ApiRecentMoviment["type"],
   "brand" | "danger" | "info"
 > = {
   INCOME: "brand",
@@ -31,7 +31,7 @@ const EXPENSE_KIND_LABELS: Record<
   INSTALLMENT: "Parcelada",
 }
 
-function amountClass(type: ApiRecentMoviment["transactionType"]) {
+function amountClass(type: ApiRecentMoviment["type"]) {
   if (type === "INCOME") return "text-brand"
   if (type === "EXPENSE") return "text-destructive"
   return "text-foreground"
@@ -46,10 +46,10 @@ const columns: ColumnDef<ApiRecentMoviment>[] = [
     ),
   },
   {
-    accessorKey: "transactionType",
+    accessorKey: "type",
     header: "Tipo",
     cell: ({ row }) => {
-      const type = row.original.transactionType
+      const type = row.original.type
       const kind = row.original.expenseKind
       return (
         <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ const columns: ColumnDef<ApiRecentMoviment>[] = [
     header: "Valor",
     cell: ({ row }) => (
       <span
-        className={`font-mono font-semibold tabular-nums ${amountClass(row.original.transactionType)}`}
+        className={`font-mono font-semibold tabular-nums ${amountClass(row.original.type)}`}
       >
         {formatCurrency(Number(row.original.amount))}
       </span>
@@ -82,7 +82,7 @@ const columns: ColumnDef<ApiRecentMoviment>[] = [
   {
     id: "createdBy",
     header: "Cadastrado por",
-    cell: ({ row }) => row.original.accountMember.user.name,
+    cell: ({ row }) => row.original.createdByName,
   },
 ]
 

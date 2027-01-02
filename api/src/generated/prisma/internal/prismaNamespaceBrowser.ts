@@ -61,8 +61,7 @@ export const ModelName = {
   Budget: 'Budget',
   Goal: 'Goal',
   GoalContribution: 'GoalContribution',
-  Snapshot: 'Snapshot',
-  RecentMoviment: 'RecentMoviment'
+  Snapshot: 'Snapshot'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -236,21 +235,6 @@ export const SnapshotScalarFieldEnum = {
 } as const
 
 export type SnapshotScalarFieldEnum = (typeof SnapshotScalarFieldEnum)[keyof typeof SnapshotScalarFieldEnum]
-
-
-export const RecentMovimentScalarFieldEnum = {
-  id: 'id',
-  description: 'description',
-  amount: 'amount',
-  date: 'date',
-  expenseKind: 'expenseKind',
-  transactionType: 'transactionType',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt',
-  accountMemberId: 'accountMemberId'
-} as const
-
-export type RecentMovimentScalarFieldEnum = (typeof RecentMovimentScalarFieldEnum)[keyof typeof RecentMovimentScalarFieldEnum]
 
 
 export const SortOrder = {

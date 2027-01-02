@@ -179,26 +179,14 @@ export interface MonthlySummary {
   rest: MonthlyMetric
 }
 
-export interface RecentMovimentMember {
-  id: string
-  role: "OWNER" | "DEPENDENT" | "VIEWER"
-  user: {
-    id: string
-    name: string
-    email: string
-  }
-}
-
 export interface ApiRecentMoviment {
   id: string
   description: string
-  amount: string | number
+  amount: string
   date: string
   expenseKind: "FIXED" | "VARIABLE" | "INSTALLMENT" | null
-  transactionType: "INCOME" | "EXPENSE" | "SUBSCRIPTION"
-  createdAt: string
-  updatedAt: string
-  accountMember: RecentMovimentMember
+  type: "INCOME" | "EXPENSE" | "SUBSCRIPTION"
+  createdByName: string
 }
 
 export interface RecentMovimentsListResponse {
