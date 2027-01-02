@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
   buildInstallmentChart,
+  buildInstallmentChartForMonths,
   listInstallmentChartYears,
+  monthsBetween,
   type InstallmentChartSource,
 } from "./installment-chart"
 
@@ -38,6 +40,7 @@ describe("buildInstallmentChart", () => {
 
     expect(months).toHaveLength(12)
     expect(months[0]).toMatchObject({
+      year: 2026,
       month: 1,
       periodo: "Janeiro",
       total: 333.33,
@@ -149,6 +152,58 @@ describe("buildInstallmentChart", () => {
       installmentCount: 3,
     })
     expect(months[2]).toMatchObject({ total: 0, count: 0 })
+  })
+})
+
+describe("monthsBetween", () => {
+  it("lists every month touched by the selected days", () => {
+    expect(
+      monthsBetween(
+        { year: 2026, month: 11 },
+        { year: 2026, month: 12 },
+      ),
+    ).toEqual([
+      { year: 2026, month: 11 },
+      { year: 2026, month: 12 },
+    ])
+  })
+})
+
+describe("buildInstallmentChartForMonths", () => {
+  it("keeps the year on each point and includes a parcel active earlier in the month", () => {
+    const months = buildInstallmentChartForMonths(
+      [
+        source({
+          seriesId: "notebook",
+          periodYear: 2026,
+          periodMonth: 11,
+          installmentStartsAt: new Date("2026-11-01T12:00:00.000Z"),
+          installmentEndsAt: new Date("2026-11-05T12:00:00.000Z"),
+        }),
+      ],
+      [{ year: 2026, month: 11 }],
+    )
+
+    expect(months).toEqual([
+      expect.objectContaining({
+        year: 2026,
+        month: 11,
+        count: 1,
+      }),
+    ])
+  })
+
+  it("labels months with the year when the range spans years", () => {
+    const months = buildInstallmentChartForMonths(
+      [],
+      [
+        { year: 2026, month: 12 },
+        { year: 2027, month: 1 },
+      ],
+    )
+
+    expect(months.map((item) => item.periodo)).toEqual(["Dez/26", "Jan/27"])
+    expect(months.map((item) => item.year)).toEqual([2026, 2027])
   })
 })
 

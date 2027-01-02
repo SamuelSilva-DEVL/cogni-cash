@@ -65,6 +65,11 @@ export interface TransactionQueryFilters {
   amountMax?: number
 }
 
+export interface DashboardDateFilter {
+  dateFrom?: string
+  dateTo?: string
+}
+
 export interface TransactionsListResponse {
   transactions: ApiTransaction[]
   total: number
@@ -158,6 +163,7 @@ export interface InstallmentChartItem {
 }
 
 export interface InstallmentChartMonth {
+  year: number
   month: number
   periodo: string
   total: number

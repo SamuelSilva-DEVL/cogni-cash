@@ -4,6 +4,8 @@ import type { UserPayload } from "@/auth/jwt.strategy";
 import { ZodValidationPipe } from "@/pipes/zod-validation-pipe";
 import { Prisma } from "@/generated/prisma/client";
 import { PrismaService } from "@/prisma/prisma.service";
+import { resolveDashboardDateRange } from "@/utils/dashboard-date-range";
+import { optionalQueryDateSchema } from "@/utils/query-filters";
 import {
   endOfDaySaoPaulo,
   formatIsoDate,
@@ -23,6 +25,8 @@ const fetchTransactionQuerySchema = z.object({
     (value) => (typeof value === "string" ? value.toUpperCase() : value),
     z.enum(chartRanges).optional(),
   ),
+  dateFrom: optionalQueryDateSchema,
+  dateTo: optionalQueryDateSchema,
 });
 
 type FetchTransactionQuerySchema = z.infer<typeof fetchTransactionQuerySchema>;
@@ -49,6 +53,8 @@ export class FetchTransactionsController {
     required: false,
     enum: chartRanges,
   })
+  @ApiQuery({ name: "dateFrom", required: false, example: "2026-12-01" })
+  @ApiQuery({ name: "dateTo", required: false, example: "2026-12-31" })
   async fetchMetricsTransactionsForChart(
     @CurrentUser() user: UserPayload,
     @Query(queryValidationPipe) query: FetchTransactionQuerySchema,
@@ -62,7 +68,17 @@ export class FetchTransactionsController {
         ? rangeFromBody
         : "WEEK";
 
-    const bounds = getChartBucketBounds(range);
+    const hasDateFilter = Boolean(query.dateFrom || query.dateTo);
+    const customRange = hasDateFilter
+      ? resolveDashboardDateRange(query.dateFrom, query.dateTo)
+      : null;
+    const bounds = getChartBucketBounds(
+      range,
+      new Date(),
+      customRange
+        ? { from: customRange.from, through: customRange.through }
+        : undefined,
+    );
     const startDate = startOfDaySaoPaulo(
       bounds.from.year,
       bounds.from.month,

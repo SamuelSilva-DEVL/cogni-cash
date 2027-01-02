@@ -16,8 +16,15 @@ import {
   MetricsChartRange,
   MetricsChartResponse,
   InstallmentChartResponse,
+  DashboardDateFilter,
   FinancialHealthReport,
 } from "../types"
+
+function dateParams(dates: DashboardDateFilter = {}) {
+  return Object.fromEntries(
+    Object.entries(dates).filter(([, value]) => value),
+  )
+}
 
 export async function fetchGoals(page = 1) {
   const { data } = await api.get<GoalsListResponse>("/goals", {
@@ -72,6 +79,27 @@ export async function fetchTransactions(
   return data
 }
 
+const TRANSACTION_PAGE_SIZE = 100
+const MAX_TRANSACTION_PAGES = 50
+
+export async function fetchAllTransactions(
+  type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
+  filters: TransactionQueryFilters = {},
+) {
+  const transactions: TransactionsListResponse["transactions"] = []
+  let page = 1
+  let hasNextPage = true
+
+  while (hasNextPage && page <= MAX_TRANSACTION_PAGES) {
+    const data = await fetchTransactions(type, page, TRANSACTION_PAGE_SIZE, filters)
+    transactions.push(...data.transactions)
+    hasNextPage = data.hasNextPage
+    page += 1
+  }
+
+  return transactions
+}
+
 export async function createTransaction(input: CreateTransactionInput) {
   const { data } = await api.post("/transactions", input)
   return data
@@ -112,8 +140,10 @@ export async function deleteBudget(id: string) {
   await api.delete(`/budgets/${id}`)
 }
 
-export async function fetchMonthlySummary() {
-  const { data } = await api.get<MonthlySummary>("/metrics/monthly-summary")
+export async function fetchMonthlySummary(dates: DashboardDateFilter = {}) {
+  const { data } = await api.get<MonthlySummary>("/metrics/monthly-summary", {
+    params: dateParams(dates),
+  })
   return data
 }
 
@@ -124,18 +154,25 @@ export async function fetchFinancialHealth(period?: string) {
   return data
 }
 
-export async function fetchMetricsChart(range: MetricsChartRange) {
+export async function fetchMetricsChart(
+  range: MetricsChartRange,
+  dates: DashboardDateFilter = {},
+) {
   const { data } = await api.get<MetricsChartResponse>(
     "/transactions/metrics-chart",
-    { params: { range } },
+    { params: { range, ...dateParams(dates) } },
   )
   return data
 }
 
-export async function fetchInstallmentChart(year: number) {
+export async function fetchInstallmentChart(
+  year: number,
+  dates: DashboardDateFilter = {},
+) {
+  const hasDates = Boolean(dates.dateFrom || dates.dateTo)
   const { data } = await api.get<InstallmentChartResponse>(
     "/metrics/installments-chart",
-    { params: { year } },
+    { params: hasDates ? dateParams(dates) : { year, ...dateParams(dates) } },
   )
   return data
 }

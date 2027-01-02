@@ -1,4 +1,4 @@
-import type { TransactionQueryFilters } from "@/src/api/types"
+import type { DashboardDateFilter, TransactionQueryFilters } from "@/src/api/types"
 
 export const queryKeys = {
   goals: {
@@ -14,6 +14,10 @@ export const queryKeys = {
       perPage = 10,
       filters: TransactionQueryFilters = {},
     ) => [...queryKeys.transactions.all, type, page, perPage, filters] as const,
+    allByType: (
+      type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
+      filters: TransactionQueryFilters = {},
+    ) => [...queryKeys.transactions.all, type, "all", filters] as const,
   },
   categories: {
     all: ["categories"] as const,
@@ -26,11 +30,12 @@ export const queryKeys = {
   },
   metrics: {
     all: ["metrics"] as const,
-    monthlySummary: () => [...queryKeys.metrics.all, "monthly-summary"] as const,
-    chart: (range: "DAY" | "WEEK" | "MONTH") =>
-      [...queryKeys.metrics.all, "chart", range] as const,
-    installments: (year: number) =>
-      [...queryKeys.metrics.all, "installments", year] as const,
+    monthlySummary: (dates: DashboardDateFilter = {}) =>
+      [...queryKeys.metrics.all, "monthly-summary", dates] as const,
+    chart: (range: "DAY" | "WEEK" | "MONTH", dates: DashboardDateFilter = {}) =>
+      [...queryKeys.metrics.all, "chart", range, dates] as const,
+    installments: (year: number, dates: DashboardDateFilter = {}) =>
+      [...queryKeys.metrics.all, "installments", year, dates] as const,
     financialHealth: (period?: string) =>
       [...queryKeys.metrics.all, "financial-health", period ?? "current"] as const,
   },

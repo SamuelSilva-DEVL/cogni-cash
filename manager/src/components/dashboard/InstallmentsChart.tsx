@@ -22,7 +22,11 @@ import {
 } from "@/src/components/ui/select"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useInstallmentChart } from "@/src/hooks/use-installment-chart"
-import type { InstallmentChartItem, InstallmentChartMonth } from "@/src/api/types"
+import type {
+  DashboardDateFilter,
+  InstallmentChartItem,
+  InstallmentChartMonth,
+} from "@/src/api/types"
 import { formatCurrency } from "@/src/lib/utils"
 
 const chartConfig = {
@@ -43,6 +47,10 @@ function currentYearInSaoPaulo() {
 
 function installmentFraction(item: InstallmentChartItem) {
   return `${item.currentInstallment}/${item.installmentCount}`
+}
+
+function pointKey(point: Pick<InstallmentChartMonth, "year" | "month">) {
+  return `${point.year}-${point.month}`
 }
 
 function InstallmentTooltip({
@@ -90,15 +98,20 @@ function InstallmentTooltip({
   )
 }
 
-export function InstallmentsChart() {
+export function InstallmentsChart({
+  dates = {},
+}: {
+  dates?: DashboardDateFilter
+}) {
   const [year, setYear] = useState(currentYearInSaoPaulo)
-  const { data, isLoading, isError } = useInstallmentChart(year)
-  const [selectedMonth, setSelectedMonth] = useState<number | null>(null)
+  const hasDateFilter = Boolean(dates.dateFrom || dates.dateTo)
+  const { data, isLoading, isError } = useInstallmentChart(year, dates)
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
   const points = data?.months ?? []
   const years = [...new Set([...(data?.years ?? []), year])].sort(
     (left, right) => left - right,
   )
-  const selected = points.find((point) => point.month === selectedMonth) ?? null
+  const selected = points.find((point) => pointKey(point) === selectedKey) ?? null
   const total = points.reduce((sum, point) => sum + point.total, 0)
   const count = points.reduce((sum, point) => sum + point.count, 0)
   const hasInstallments = count > 0
@@ -110,24 +123,26 @@ export function InstallmentsChart() {
           <CardTitle className="text-lg">Parcelas</CardTitle>
           <CardDescription>Valor das parcelas em cada mês</CardDescription>
         </div>
-        <Select
-          value={String(year)}
-          onValueChange={(value) => {
-            setYear(Number(value))
-            setSelectedMonth(null)
-          }}
-        >
-          <SelectTrigger className="w-[100px]" aria-label="Ano do gráfico">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {years.map((item) => (
-              <SelectItem key={item} value={String(item)}>
-                {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        {hasDateFilter ? null : (
+          <Select
+            value={String(year)}
+            onValueChange={(value) => {
+              setYear(Number(value))
+              setSelectedKey(null)
+            }}
+          >
+            <SelectTrigger className="w-[100px]" aria-label="Ano do gráfico">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {years.map((item) => (
+                <SelectItem key={item} value={String(item)}>
+                  {item}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -138,7 +153,9 @@ export function InstallmentsChart() {
           </p>
         ) : !hasInstallments ? (
           <p className="py-16 text-center text-sm text-muted-foreground">
-            Nenhuma parcela neste ano.
+            {hasDateFilter
+              ? "Nenhuma parcela neste período."
+              : "Nenhuma parcela neste ano."}
           </p>
         ) : (
           <>
@@ -154,7 +171,9 @@ export function InstallmentsChart() {
                   angle={-40}
                   textAnchor="end"
                   height={56}
-                  tickFormatter={(value: string) => value.slice(0, 3)}
+                  tickFormatter={(value: string) =>
+                    value.includes("/") ? value : value.slice(0, 3)
+                  }
                 />
                 <ChartTooltip cursor={false} content={<InstallmentTooltip />} />
                 <Bar
@@ -163,12 +182,18 @@ export function InstallmentsChart() {
                   radius={8}
                   maxBarSize={56}
                   className="cursor-pointer"
-                  onClick={(bar: { month?: number; payload?: { month?: number } }) => {
+                  onClick={(bar: {
+                    year?: number
+                    month?: number
+                    payload?: { year?: number; month?: number }
+                  }) => {
+                    const yearValue = bar.payload?.year ?? bar.year
                     const month = bar.payload?.month ?? bar.month
-                    if (typeof month !== "number") return
-                    setSelectedMonth((current) =>
-                      current === month ? null : month,
-                    )
+                    if (typeof yearValue !== "number" || typeof month !== "number") {
+                      return
+                    }
+                    const key = pointKey({ year: yearValue, month })
+                    setSelectedKey((current) => (current === key ? null : key))
                   }}
                 />
               </BarChart>
@@ -215,10 +240,11 @@ export function InstallmentsChart() {
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">
         <div className="font-medium leading-none">
-          {formatCurrency(total)} no ano
+          {formatCurrency(total)} {hasDateFilter ? "no período" : "no ano"}
         </div>
         <div className="leading-none text-muted-foreground">
-          {count} {count === 1 ? "parcela acumulada" : "parcelas acumuladas"} no ano
+          {count} {count === 1 ? "parcela acumulada" : "parcelas acumuladas"}{" "}
+          {hasDateFilter ? "no período" : "no ano"}
         </div>
       </CardFooter>
     </Card>

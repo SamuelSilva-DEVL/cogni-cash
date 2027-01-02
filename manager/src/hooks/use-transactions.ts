@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tansta
 import { queryKeys } from "@/src/api/query-keys"
 import {
   fetchTransactions,
+  fetchAllTransactions,
   createTransaction,
   updateTransaction,
   deleteTransaction,
@@ -90,6 +91,40 @@ export function useSubscriptions(
         pageSize: data.pageSize,
         hasNextPage: data.hasNextPage,
       }
+    },
+    enabled: enabled && !!access_token,
+  })
+}
+
+export function useAllExpenses(
+  filters: TransactionQueryFilters = {},
+  enabled = true,
+) {
+  const { access_token } = useAuth()
+
+  return useQuery({
+    queryKey: queryKeys.transactions.allByType("EXPENSE", filters),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const transactions = await fetchAllTransactions("EXPENSE", filters)
+      return transactions.map(mapTransactionToExpense)
+    },
+    enabled: enabled && !!access_token,
+  })
+}
+
+export function useAllSubscriptions(
+  filters: TransactionQueryFilters = {},
+  enabled = true,
+) {
+  const { access_token } = useAuth()
+
+  return useQuery({
+    queryKey: queryKeys.transactions.allByType("SUBSCRIPTION", filters),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const transactions = await fetchAllTransactions("SUBSCRIPTION", filters)
+      return transactions.map(mapTransactionToSubscription)
     },
     enabled: enabled && !!access_token,
   })

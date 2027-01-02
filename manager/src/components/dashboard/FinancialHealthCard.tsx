@@ -8,7 +8,12 @@ import {
 } from "@/src/components/ui/card"
 import { Skeleton } from "@/src/components/ui/skeleton"
 import { useFinancialHealth } from "@/src/hooks/use-financial-health"
+import {
+  dashboardHealthPeriod,
+  dashboardHealthSpansMonths,
+} from "@/src/lib/dashboard-dates"
 import type {
+  DashboardDateFilter,
   FinancialHealthDimensionKey,
   FinancialHealthReport,
   FinancialHealthStatus,
@@ -155,9 +160,31 @@ function topInsights(insights: FinancialHealthReport["insights"]) {
     .slice(0, 3)
 }
 
-export const FinancialHealthCard = () => {
-  const { data: report, isLoading, isError, refetch } = useFinancialHealth()
+export const FinancialHealthCard = ({
+  dates = {},
+}: {
+  dates?: DashboardDateFilter
+}) => {
+  const spansMonths = dashboardHealthSpansMonths(dates)
+  const { data: report, isLoading, isError, refetch } = useFinancialHealth(
+    dashboardHealthPeriod(dates),
+    !spansMonths,
+  )
   const [showFormula, setShowFormula] = useState(false)
+
+  if (spansMonths) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Saúde Financeira</CardTitle>
+          <CardDescription>
+            A saúde financeira é calculada por mês. Selecione um intervalo
+            dentro do mesmo mês para ver a nota.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    )
+  }
 
   if (isLoading || (!report && !isError)) {
     return (
