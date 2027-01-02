@@ -79,6 +79,27 @@ export async function fetchTransactions(
   return data
 }
 
+const TRANSACTION_PAGE_SIZE = 100
+const MAX_TRANSACTION_PAGES = 50
+
+export async function fetchAllTransactions(
+  type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
+  filters: TransactionQueryFilters = {},
+) {
+  const transactions: TransactionsListResponse["transactions"] = []
+  let page = 1
+  let hasNextPage = true
+
+  while (hasNextPage && page <= MAX_TRANSACTION_PAGES) {
+    const data = await fetchTransactions(type, page, TRANSACTION_PAGE_SIZE, filters)
+    transactions.push(...data.transactions)
+    hasNextPage = data.hasNextPage
+    page += 1
+  }
+
+  return transactions
+}
+
 export async function createTransaction(input: CreateTransactionInput) {
   const { data } = await api.post("/transactions", input)
   return data
@@ -148,9 +169,10 @@ export async function fetchInstallmentChart(
   year: number,
   dates: DashboardDateFilter = {},
 ) {
+  const hasDates = Boolean(dates.dateFrom || dates.dateTo)
   const { data } = await api.get<InstallmentChartResponse>(
     "/metrics/installments-chart",
-    { params: { year, ...dateParams(dates) } },
+    { params: hasDates ? dateParams(dates) : { year, ...dateParams(dates) } },
   )
   return data
 }

@@ -14,6 +14,10 @@ export const queryKeys = {
       perPage = 10,
       filters: TransactionQueryFilters = {},
     ) => [...queryKeys.transactions.all, type, page, perPage, filters] as const,
+    allByType: (
+      type: "INCOME" | "EXPENSE" | "SUBSCRIPTION",
+      filters: TransactionQueryFilters = {},
+    ) => [...queryKeys.transactions.all, type, "all", filters] as const,
   },
   categories: {
     all: ["categories"] as const,

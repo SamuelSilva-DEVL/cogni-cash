@@ -28,6 +28,12 @@ function isAfter(left: CalendarDate, right: CalendarDate) {
   return left.day > right.day
 }
 
+const MAX_RANGE_DAYS = 366
+
+function calendarDayNumber(date: CalendarDate) {
+  return Date.UTC(date.year, date.month - 1, date.day) / 86_400_000
+}
+
 function rangeFromBounds(
   from: CalendarDate,
   through: CalendarDate,
@@ -35,6 +41,13 @@ function rangeFromBounds(
   if (isAfter(from, through)) {
     throw new BadRequestException(
       "A data inicial deve ser anterior ou igual à data final",
+    )
+  }
+
+  const spanDays = calendarDayNumber(through) - calendarDayNumber(from) + 1
+  if (spanDays > MAX_RANGE_DAYS) {
+    throw new BadRequestException(
+      "O intervalo não pode ser maior que 366 dias",
     )
   }
 

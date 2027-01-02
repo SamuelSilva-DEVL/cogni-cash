@@ -1,126 +1,56 @@
-"use client";
+import * as React from "react"
+import { ChevronDownIcon } from "lucide-react"
+import { ptBR } from "react-day-picker/locale"
+import type { DateRange as DayPickerRange } from "react-day-picker"
 
+import { Button } from "@/src/components/ui/button"
+import { Calendar } from "@/src/components/ui/calendar"
 import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import type {
-  KeyboardEvent as ReactKeyboardEvent,
-  CSSProperties,
-  FocusEvent as ReactFocusEvent,
-  ReactNode,
-} from "react";
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useIsPresent,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "motion/react";
-import type { Transition, Variants } from "motion/react";
-import {
-  CalendarDays,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { motionTokens } from "./date-range-picker-utils/motion-tokens";
-import styles from "./date-range-picker-utils/date-range-picker.module.css";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/src/components/ui/popover"
+import { cn } from "@/lib/utils"
+import { formatDate } from "@/src/lib/utils"
+import { dashboardRangeExceedsLimit } from "@/src/lib/dashboard-dates"
 
-/** An inclusive range of whole days. */
 export interface DateRange {
-  start: Date;
-  end: Date;
+  start: Date
+  end: Date
 }
 
-/** A shortcut in the preset rail. `range` receives the viewer's local today. */
-export interface DateRangePreset {
-  label: string;
-  range: (today: Date) => DateRange;
+type DateRangePickerProps = {
+  value?: DateRange | null
+  onChange?: (range: DateRange) => void
+  label?: string
+  placeholder?: string
+  className?: string
 }
 
-export interface DateRangePickerProps {
-  /** Controlled value. Pass `null` for no selection. */
-  value?: DateRange | null;
-  /** Uncontrolled starting value. */
-  defaultValue?: DateRange | null;
-  /** Called with the applied range. */
-  onChange?: (range: DateRange) => void;
-  /** Accessible name of the trigger and the dialog. Defaults to "Date range". */
-  label?: string;
-  placeholder?: string;
-  presets?: DateRangePreset[];
-  minDate?: Date;
-  maxDate?: Date;
-  /** 0 is Sunday, 1 is Monday. Defaults to 0. */
-  weekStartsOn?: 0 | 1;
-  locale?: string;
-  /** Force one or two months. `auto` picks two when the boundary is wide enough. */
-  months?: "auto" | 1 | 2;
-  /** The element the panel should stay inside. Defaults to the viewport. */
-  boundary?: () => HTMLElement | null;
-  className?: string;
+function startOfDay(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate())
 }
 
-type Size = { w: number; h: number };
-type Bezier = [number, number, number, number];
+function addDays(date: Date, days: number) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+}
 
-const DAY = 864e5;
-const startOfDay = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate());
-const monthStart = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth(), 1);
-const monthEnd = (date: Date) =>
-  new Date(date.getFullYear(), date.getMonth() + 1, 0);
-const addDays = (date: Date, amount: number) =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
-const addMonths = (date: Date, amount: number) =>
-  new Date(date.getFullYear(), date.getMonth() + amount, 1);
-const shiftMonths = (date: Date, amount: number) =>
-  new Date(
-    date.getFullYear(),
-    date.getMonth() + amount,
-    Math.min(
-      date.getDate(),
-      new Date(date.getFullYear(), date.getMonth() + amount + 1, 0).getDate(),
-    ),
-  );
-const dayDiff = (a: Date, b: Date) =>
-  Math.round((startOfDay(a).getTime() - startOfDay(b).getTime()) / DAY);
-const monthDiff = (a: Date, b: Date) =>
-  (a.getFullYear() - b.getFullYear()) * 12 + a.getMonth() - b.getMonth();
-const sameDay = (a?: Date | null, b?: Date | null) =>
-  Boolean(a && b && dayDiff(a, b) === 0);
-const keyOf = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-const fromKey = (key: string) => {
-  const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day);
-};
-const ordered = (a: Date, b: Date): DateRange =>
-  dayDiff(a, b) <= 0 ? { start: a, end: b } : { start: b, end: a };
-const sameRange = (a?: DateRange | null, b?: DateRange | null) =>
-  Boolean(a && b && sameDay(a.start, b.start) && sameDay(a.end, b.end));
-const clampDate = (date: Date, min?: Date, max?: Date) =>
-  min && dayDiff(date, min) < 0
-    ? startOfDay(min)
-    : max && dayDiff(date, max) > 0
-      ? startOfDay(max)
-      : date;
+function monthStart(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1)
+}
 
-export const defaultDateRangePresets: DateRangePreset[] = [
+function monthEnd(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 0)
+}
+
+const PRESETS: { label: string; range: (today: Date) => DateRange }[] = [
   { label: "Hoje", range: (today) => ({ start: today, end: today }) },
   {
     label: "Ontem",
-    range: (today) => ({ start: addDays(today, -1), end: addDays(today, -1) }),
+    range: (today) => {
+      const yesterday = addDays(today, -1)
+      return { start: yesterday, end: yesterday }
+    },
   },
   {
     label: "Últimos 7 dias",
@@ -136,19 +66,15 @@ export const defaultDateRangePresets: DateRangePreset[] = [
   },
   {
     label: "Mês passado",
-    range: (today) => ({
-      start: addMonths(today, -1),
-      end: monthEnd(addMonths(today, -1)),
-    }),
+    range: (today) => {
+      const previous = addDays(monthStart(today), -1)
+      return { start: monthStart(previous), end: monthEnd(previous) }
+    },
   },
   {
     label: "Este trimestre",
     range: (today) => ({
-      start: new Date(
-        today.getFullYear(),
-        Math.floor(today.getMonth() / 3) * 3,
-        1,
-      ),
+      start: new Date(today.getFullYear(), Math.floor(today.getMonth() / 3) * 3, 1),
       end: today,
     }),
   },
@@ -159,1202 +85,108 @@ export const defaultDateRangePresets: DateRangePreset[] = [
       end: today,
     }),
   },
-];
+]
 
-const subscribeToday = (notify: () => void) => {
-  let timer = 0;
-  const schedule = () => {
-    const now = new Date();
-    timer = window.setTimeout(
-      () => {
-        notify();
-        schedule();
-      },
-      addDays(now, 1).getTime() - now.getTime() + 1000,
-    );
-  };
-  const onVisible = () => {
-    if (document.visibilityState === "visible") notify();
-  };
-  schedule();
-  document.addEventListener("visibilitychange", onVisible);
-  return () => {
-    window.clearTimeout(timer);
-    document.removeEventListener("visibilitychange", onVisible);
-  };
-};
-const readToday = () => keyOf(new Date());
-const serverToday = () => "";
-export function useToday() {
-  const key = useSyncExternalStore(subscribeToday, readToday, serverToday);
-  return useMemo(() => (key ? fromKey(key) : undefined), [key]);
+function toDayPickerRange(range: DateRange | null | undefined): DayPickerRange | undefined {
+  if (!range) return undefined
+  return { from: range.start, to: range.end }
 }
 
-const noop = () => () => {};
-function useReducedFlag() {
-  const hydrated = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
-  return !!useReducedMotion() && hydrated;
-}
-
-const { blur } = motionTokens;
-const enterEase = [...motionTokens.ease.enter] as Bezier;
-const standardEase = [...motionTokens.ease.standard] as Bezier;
-const physical = (visualDuration: number, bounce: number): Transition => {
-  const root = (2 * Math.PI) / (visualDuration * 1.2);
+function fromDayPickerRange(range: DayPickerRange | undefined): DateRange | null {
+  if (!range?.from) return null
   return {
-    type: "spring",
-    stiffness: root * root,
-    damping: 2 * (1 - bounce) * root,
-    mass: 1,
-  };
-};
-const GROW = physical(0.48, 0.12),
-  SHRINK = physical(0.38, 0),
-  STRETCH = physical(0.3, 0.04),
-  GLIDE = physical(0.3, 0.1),
-  SLIDE = physical(0.4, 0.06);
-const TRIGGER_RADIUS = 18,
-  PANEL_RADIUS = 26,
-  WIDE_CELL = 36,
-  WIDE_MIN = 712,
-  EDGE = 8;
-
-const roll: Variants = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    y: `${direction * 0.45}em`,
-    filter: `blur(${blur.subtle}px)`,
-  }),
-  center: {
-    opacity: 1,
-    y: "0em",
-    filter: "blur(0px)",
-    transition: { duration: 0.26, ease: enterEase },
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    y: `${direction * -0.45}em`,
-    filter: `blur(${blur.subtle}px)`,
-    transition: { duration: 0.14, ease: standardEase },
-  }),
-};
-const fade: Variants = {
-  enter: { opacity: 0 },
-  center: {
-    opacity: 1,
-    y: "0em",
-    filter: "blur(0px)",
-    transition: { duration: 0.12 },
-  },
-  exit: { opacity: 0, transition: { duration: 0.08 } },
-};
-const faceIn: Variants = {
-  hidden: { opacity: 0, y: -4, filter: `blur(${blur.soft}px)` },
-  shown: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.26, ease: enterEase, delay: 0.07 },
-  },
-  gone: {
-    opacity: 0,
-    y: -2,
-    filter: `blur(${blur.soft}px)`,
-    transition: { duration: 0.12, ease: standardEase },
-  },
-};
-const faceFade: Variants = {
-  hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.12 } },
-  gone: { opacity: 0, transition: { duration: 0.08 } },
-};
-const slide: Variants = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    x: direction * 48,
-    filter: `blur(${blur.soft}px)`,
-  }),
-  center: {
-    opacity: 1,
-    x: 0,
-    filter: "blur(0px)",
-    transition: {
-      x: SLIDE,
-      opacity: { duration: 0.22, ease: enterEase },
-      filter: { duration: 0.24, ease: enterEase },
-    },
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction * -36,
-    filter: `blur(${blur.soft}px)`,
-    transition: {
-      x: SLIDE,
-      opacity: { duration: 0.14, ease: standardEase },
-      filter: { duration: 0.14, ease: standardEase },
-    },
-  }),
-};
-
-function Rolling({
-  text,
-  direction,
-  reduced,
-}: {
-  text: string;
-  direction: number;
-  reduced: boolean;
-}) {
-  const words = text.split(/\s+/).filter(Boolean);
-  return (
-    <span className={styles.rolling} aria-hidden="true">
-      {words.map((word, index) => (
-        <span key={index} className={styles.word}>
-          <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-            <motion.span
-              key={word}
-              className={styles.wordInner}
-              custom={direction}
-              variants={reduced ? fade : roll}
-              initial="enter"
-              animate="center"
-              exit="exit"
-            >
-              {word}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function useDirection(range: DateRange | null) {
-  const time = range ? range.start.getTime() * 2 + range.end.getTime() : null;
-  const [previous, setPrevious] = useState(time);
-  const [direction, setDirection] = useState(1);
-  if (time !== previous) {
-    setPrevious(time);
-    setDirection(
-      time === null || previous === null || time >= previous ? 1 : -1,
-    );
+    start: startOfDay(range.from),
+    end: startOfDay(range.to ?? range.from),
   }
-  return direction;
 }
 
-type Segment = { left: number; width: number } | null;
-const cellIn = (date: Date, first: Date) => {
-  const index = dayDiff(date, first);
-  return { row: Math.floor(index / 7), col: index % 7 };
-};
-
-function Bar({
-  row,
-  segment,
-  reduced,
-}: {
-  row: number;
-  segment: Segment;
-  reduced: boolean;
-}) {
-  const left = useMotionValue(segment?.left ?? 0),
-    width = useMotionValue(segment?.width ?? 0),
-    opacity = useMotionValue(segment ? 1 : 0);
-  const leftPct = useTransform(left, (value) => `${value}%`),
-    widthPct = useTransform(width, (value) => `${value}%`);
-  const wasEmpty = useRef(!segment);
-  useLayoutEffect(() => {
-    if (!segment) {
-      wasEmpty.current = true;
-      animate(opacity, 0, { duration: reduced ? 0 : 0.14 });
-      return;
-    }
-    if (wasEmpty.current || reduced) {
-      left.jump(segment.left);
-      width.jump(segment.width);
-    } else {
-      animate(left, segment.left, STRETCH);
-      animate(width, segment.width, STRETCH);
-    }
-    wasEmpty.current = false;
-    animate(opacity, 1, { duration: reduced ? 0 : 0.16 });
-  }, [left, opacity, reduced, segment, width]);
-  return (
-    <motion.span
-      className={styles.bar}
-      style={{
-        left: leftPct,
-        width: widthPct,
-        opacity,
-        top: `calc(${row} * var(--cell) + 3px)`,
-      }}
-    />
-  );
-}
-
-function Thumb({
-  cell,
-  reduced,
-}: {
-  cell: { row: number; col: number } | null;
-  reduced: boolean;
-}) {
-  const x = useMotionValue(cell?.col ?? 0),
-    y = useMotionValue(cell?.row ?? 0),
-    opacity = useMotionValue(cell ? 1 : 0),
-    scale = useMotionValue(cell ? 1 : 0.8);
-  const transform = useTransform(
-    () =>
-      `translate(${x.get() * 100}%, ${y.get() * 100}%) scale(${scale.get()})`,
-  );
-  const hidden = useRef(!cell);
-  useLayoutEffect(() => {
-    if (!cell) {
-      hidden.current = true;
-      animate(opacity, 0, { duration: reduced ? 0 : 0.12 });
-      animate(scale, 0.8, { duration: reduced ? 0 : 0.12 });
-      return;
-    }
-    if (hidden.current || reduced) {
-      x.jump(cell.col);
-      y.jump(cell.row);
-    } else {
-      animate(x, cell.col, GLIDE);
-      animate(y, cell.row, GLIDE);
-    }
-    hidden.current = false;
-    animate(opacity, 1, { duration: reduced ? 0 : 0.16 });
-    animate(scale, 1, reduced ? { duration: 0 } : GLIDE);
-  }, [cell, opacity, reduced, scale, x, y]);
-  return (
-    <motion.span className={styles.thumb} style={{ transform, opacity }} />
-  );
-}
-
-interface MonthProps {
-  month: Date;
-  range: DateRange | null;
-  tabbable: string;
-  today?: Date;
-  minDate?: Date;
-  maxDate?: Date;
-  weekStartsOn: 0 | 1;
-  reduced: boolean;
-  formatters: {
-    title: Intl.DateTimeFormat;
-    day: Intl.DateTimeFormat;
-    weekday: Intl.DateTimeFormat;
-    weekdayLong: Intl.DateTimeFormat;
-  };
-  onPick: (date: Date) => void;
-  onHover: (date: Date) => void;
-  onKey: (event: ReactKeyboardEvent<HTMLButtonElement>, date: Date) => void;
-  onFocusDay: (date: Date) => void;
-  idBase: string;
-}
-
-function Month({
-  month,
-  range,
-  tabbable,
-  today,
-  minDate,
-  maxDate,
-  weekStartsOn,
-  reduced,
-  formatters,
-  onPick,
-  onHover,
-  onKey,
-  onFocusDay,
-  idBase,
-}: MonthProps) {
-  const first = useMemo(
-    () => addDays(month, -((month.getDay() - weekStartsOn + 7) % 7)),
-    [month, weekStartsOn],
-  );
-  const rows = useMemo(
-    () =>
-      Array.from({ length: 6 }, (_, row) =>
-        Array.from({ length: 7 }, (_, col) => addDays(first, row * 7 + col)),
-      ),
-    [first],
-  );
-  const titleId = `${idBase}-${keyOf(month)}`;
-  const inMonth = (date: Date) => monthDiff(date, month) === 0;
-
-  const lo = range?.start,
-    hi = range?.end;
-  const loKey = lo ? keyOf(lo) : "",
-    hiKey = hi ? keyOf(hi) : "";
-  const segments = useMemo<Segment[]>(() => {
-    if (!loKey || !hiKey) return rows.map(() => null);
-    const start = fromKey(loKey),
-      end = fromKey(hiKey);
-    const unit = 100 / 7;
-    const colOf = (date: Date) => dayDiff(date, first) % 7;
-    return rows.map((row) => {
-      const days = row.filter((date) => monthDiff(date, month) === 0);
-      if (!days.length) return null;
-      const rowFirst = days[0],
-        rowLast = days[days.length - 1];
-      const from = dayDiff(start, rowFirst) > 0 ? start : rowFirst,
-        to = dayDiff(end, rowLast) < 0 ? end : rowLast;
-      if (dayDiff(from, to) <= 0) {
-        const a = colOf(from),
-          b = colOf(to);
-        return { left: a * unit, width: (b - a + 1) * unit };
-      }
-      if (dayDiff(rowLast, start) < 0)
-        return { left: (colOf(rowLast) + 1) * unit, width: 0 };
-      return { left: colOf(rowFirst) * unit, width: 0 };
-    });
-  }, [first, hiKey, loKey, month, rows]);
-  const startCell = useMemo(
-    () =>
-      loKey && monthDiff(fromKey(loKey), month) === 0
-        ? cellIn(fromKey(loKey), first)
-        : null,
-    [loKey, month, first],
-  );
-  const endCell = useMemo(
-    () =>
-      hiKey && hiKey !== loKey && monthDiff(fromKey(hiKey), month) === 0
-        ? cellIn(fromKey(hiKey), first)
-        : null,
-    [hiKey, loKey, month, first],
-  );
-
-  return (
-    <div className={styles.month}>
-      <p id={titleId} className={styles.monthTitle}>
-        {formatters.title.format(month)}
-      </p>
-      <div role="grid" aria-labelledby={titleId} className={styles.grid}>
-        <div role="row" className={styles.weekdays}>
-          {rows[0].map((date) => (
-            <span
-              key={date.getDay()}
-              role="columnheader"
-              aria-label={formatters.weekdayLong.format(date)}
-            >
-              {formatters.weekday.format(date).slice(0, 2)}
-            </span>
-          ))}
-        </div>
-        <div className={styles.weeks}>
-          <span className={styles.layer} aria-hidden="true">
-            {segments.map((segment, row) => (
-              <Bar key={row} row={row} segment={segment} reduced={reduced} />
-            ))}
-            <Thumb cell={startCell} reduced={reduced} />
-            <Thumb cell={endCell} reduced={reduced} />
-          </span>
-          {rows.map((row, index) => (
-            <div key={index} role="row" className={styles.week}>
-              {row.map((date) => {
-                if (!inMonth(date))
-                  return (
-                    <span
-                      key={keyOf(date)}
-                      role="gridcell"
-                      className={styles.blank}
-                    />
-                  );
-                const key = keyOf(date);
-                const disabled = Boolean(
-                  (minDate && dayDiff(date, minDate) < 0) ||
-                  (maxDate && dayDiff(date, maxDate) > 0),
-                );
-                const inRange = Boolean(
-                  lo && hi && dayDiff(date, lo) >= 0 && dayDiff(date, hi) <= 0,
-                );
-                const edge = sameDay(date, lo) || sameDay(date, hi);
-                const isToday = sameDay(date, today);
-                return (
-                  <span
-                    key={key}
-                    role="gridcell"
-                    aria-selected={inRange}
-                    className={styles.cell}
-                  >
-                    <button
-                      type="button"
-                      className={styles.day}
-                      data-date={key}
-                      data-edge={edge || undefined}
-                      data-range={inRange || undefined}
-                      data-today={isToday || undefined}
-                      tabIndex={key === tabbable ? 0 : -1}
-                      disabled={disabled}
-                      aria-current={isToday ? "date" : undefined}
-                      aria-label={formatters.day.format(date)}
-                      onClick={() => onPick(date)}
-                      onPointerEnter={() => {
-                        if (!disabled) onHover(date);
-                      }}
-                      onFocus={() => onFocusDay(date)}
-                      onKeyDown={(event) => onKey(event, date)}
-                    >
-                      <span>{date.getDate()}</span>
-                    </button>
-                  </span>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Months({
-  children,
-  direction,
-  reduced,
-}: {
-  children: ReactNode;
-  direction: number;
-  reduced: boolean;
-}) {
-  const present = useIsPresent();
-  return (
-    <motion.div
-      className={styles.months}
-      data-current={present || undefined}
-      inert={!present || undefined}
-      custom={direction}
-      variants={reduced ? fade : slide}
-      initial="enter"
-      animate="center"
-      exit="exit"
-    >
-      {children}
-    </motion.div>
-  );
+function formatRange(range: DateRange) {
+  const start = formatDate(range.start)
+  const end = formatDate(range.end)
+  return start === end ? start : `${start} – ${end}`
 }
 
 export function DateRangePicker({
-  value,
-  defaultValue = null,
+  value = null,
   onChange,
   label = "Período",
   placeholder = "Selecionar datas",
-  presets = defaultDateRangePresets,
-  minDate,
-  maxDate,
-  weekStartsOn = 1,
-  locale = "pt-BR",
-  months = "auto",
-  boundary,
   className,
 }: DateRangePickerProps) {
-  const reduced = useReducedFlag();
-  const today = useToday();
-  const uid = useId();
-  const [inner, setInner] = useState<DateRange | null>(defaultValue);
-  const committed = value !== undefined ? value : inner;
+  const [open, setOpen] = React.useState(false)
+  const [draft, setDraft] = React.useState<DateRange | null>(value)
+  const today = startOfDay(new Date())
+  const exceedsLimit = draft ? dashboardRangeExceedsLimit(draft) : false
 
-  const [open, setOpen] = useState(false);
-  const [compact, setCompact] = useState(false);
-  const [panelWidth, setPanelWidth] = useState(0);
-  const [view, setView] = useState<Date>(() =>
-    monthStart(committed?.end ?? new Date(2000, 0, 1)),
-  );
-  const [direction, setDirection] = useState(1);
-  const [draft, setDraft] = useState<DateRange | null>(committed);
-  const [anchor, setAnchor] = useState<Date | null>(null);
-  const [hover, setHover] = useState<Date | null>(null);
-  const [focusKey, setFocusKey] = useState("");
-
-  const formatters = useMemo(
-    () => ({
-      label: new Intl.DateTimeFormat(locale, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      title: new Intl.DateTimeFormat(locale, {
-        month: "long",
-        year: "numeric",
-      }),
-      day: new Intl.DateTimeFormat(locale, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      }),
-      weekday: new Intl.DateTimeFormat(locale, { weekday: "short" }),
-      weekdayLong: new Intl.DateTimeFormat(locale, { weekday: "long" }),
-    }),
-    [locale],
-  );
-  const format = useCallback(
-    (range: DateRange | null) =>
-      !range
-        ? placeholder
-        : sameDay(range.start, range.end)
-          ? formatters.label.format(range.start)
-          : formatters.label.formatRange(range.start, range.end),
-    [formatters, placeholder],
-  );
-
-  const count = compact ? 1 : 2;
-  const visible = useMemo(
-    () => Array.from({ length: count }, (_, index) => addMonths(view, index)),
-    [count, view],
-  );
-  const shown = anchor ? ordered(anchor, hover ?? anchor) : draft;
-  const activePreset =
-    today && !anchor
-      ? presets.findIndex((preset) => sameRange(preset.range(today), draft))
-      : -1;
-  const days = shown ? dayDiff(shown.end, shown.start) + 1 : 0;
-  const committedDirection = useDirection(committed);
-  const shownDirection = useDirection(shown);
-
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
-  const pendingFocus = useRef<"trigger" | "day" | null>(null);
-
-  const width = useMotionValue<number | string>("100%"),
-    height = useMotionValue<number | string>("100%"),
-    radius = useMotionValue(TRIGGER_RADIUS),
-    x = useMotionValue(0),
-    rootWidth = useMotionValue<number | string>("auto");
-  const sizes = useRef<{ trigger: Size; panel: Size | null }>({
-    trigger: { w: 0, h: 0 },
-    panel: null,
-  });
-  const live = useRef({ open: false, reduced: false, ready: false });
-  const queued = useRef(false);
-  const boundaryRef = useRef(boundary);
-  useLayoutEffect(() => {
-    boundaryRef.current = boundary;
-  }, [boundary]);
-
-  const bounds = useCallback(() => {
-    const element = boundaryRef.current?.();
-    const viewport = { left: 0, right: document.documentElement.clientWidth };
-    if (!element) return viewport;
-    const rect = element.getBoundingClientRect();
-    return {
-      left: Math.max(viewport.left, rect.left),
-      right: Math.min(viewport.right, rect.right),
-    };
-  }, []);
-
-  const update = useCallback(() => {
-    queued.current = false;
-    const { trigger, panel } = sizes.current,
-      state = live.current;
-    if (!trigger.w) return;
-    const openPanel = state.open && panel ? panel : null;
-    const target = openPanel ?? trigger;
-    let offset = 0;
-    if (openPanel && rootRef.current) {
-      const rect = rootRef.current.getBoundingClientRect(),
-        box = bounds();
-      offset = Math.min(0, box.right - EDGE - (rect.left + openPanel.w));
-      offset = Math.max(offset, box.left + EDGE - rect.left);
-    }
-    const r = openPanel ? PANEL_RADIUS : TRIGGER_RADIUS;
-    if (!state.ready || state.reduced) {
-      width.jump(target.w);
-      height.jump(target.h);
-      radius.jump(r);
-      x.jump(offset);
-      rootWidth.jump(trigger.w);
-      state.ready = true;
-      return;
-    }
-    const spring = openPanel ? GROW : state.open ? GROW : SHRINK;
-    animate(width, target.w, spring);
-    animate(height, target.h, spring);
-    animate(radius, r, spring);
-    animate(x, offset, spring);
-    animate(rootWidth, trigger.w, motionTokens.spring.morph);
-  }, [bounds, height, radius, rootWidth, width, x]);
-
-  const schedule = useCallback(() => {
-    if (queued.current) return;
-    queued.current = true;
-    queueMicrotask(update);
-  }, [update]);
-
-  useLayoutEffect(() => {
-    live.current.open = open;
-    live.current.reduced = reduced;
-    if (!open) sizes.current.panel = null;
-    schedule();
-  }, [open, reduced, schedule]);
-
-  useLayoutEffect(() => {
-    const node = triggerRef.current;
-    if (!node) return;
-    const read = () => {
-      sizes.current.trigger = { w: node.offsetWidth, h: node.offsetHeight };
-      schedule();
-    };
-    read();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(read);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [schedule]);
-
-  useLayoutEffect(() => {
-    const node = panelRef.current;
-    if (!open || !node) return;
-    const read = () => {
-      sizes.current.panel = { w: node.offsetWidth, h: node.offsetHeight };
-      schedule();
-    };
-    read();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(read);
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [open, schedule]);
-
-  const measureLayout = useCallback(() => {
-    const box = bounds();
-    const available = Math.max(0, box.right - box.left - EDGE * 2);
-    const single = months === 1 || (months === "auto" && available < WIDE_MIN);
-    return { single, width: Math.min(352, available) };
-  }, [bounds, months]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onResize = () => {
-      const next = measureLayout();
-      setCompact(next.single);
-      setPanelWidth(next.width);
-      schedule();
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [measureLayout, open, schedule]);
-
-  const viewFor = (
-    range: DateRange | null,
-    single: boolean,
-    fallback: Date,
-  ) => {
-    const end = monthStart(range?.end ?? fallback);
-    return single ? end : addMonths(end, -1);
-  };
-
-  const openPanel = () => {
-    if (!today) return;
-    const layout = measureLayout();
-    setCompact(layout.single);
-    setPanelWidth(layout.width);
-    setDraft(committed);
-    setAnchor(null);
-    setHover(null);
-    setView(viewFor(committed, layout.single, today));
-    setDirection(0);
-    setFocusKey(keyOf(committed?.start ?? today));
-    pendingFocus.current = "day";
-    setOpen(true);
-  };
-
-  const close = useCallback((focus: boolean) => {
-    if (focus) pendingFocus.current = "trigger";
-    setDirection(0);
-    setOpen(false);
-    setAnchor(null);
-    setHover(null);
-  }, []);
-
-  const apply = () => {
-    const next = anchor ? { start: anchor, end: anchor } : draft;
-    if (!next) return;
-    if (value === undefined) setInner(next);
-    onChange?.(next);
-    close(true);
-  };
-
-  useLayoutEffect(() => {
-    const target = pendingFocus.current;
-    if (!target) return;
-    if (target === "trigger" && !open) {
-      pendingFocus.current = null;
-      triggerRef.current?.focus({ preventScroll: true });
-      return;
-    }
-    if (target === "day" && open) {
-      const node = panelRef.current?.querySelector<HTMLButtonElement>(
-        `[data-current] [data-date="${focusKey}"]`,
-      );
-      if (node) {
-        pendingFocus.current = null;
-        node.focus({ preventScroll: true });
-      }
-    }
-  }, [focusKey, open, view, compact]);
-
-  useEffect(() => {
-    if (!open) return;
-    const down = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close(false);
-    };
-    document.addEventListener("pointerdown", down);
-    return () => document.removeEventListener("pointerdown", down);
-  }, [close, open]);
-
-  const onRootKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape" && open) {
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
-    }
-  };
-  const onRootBlur = (event: ReactFocusEvent<HTMLDivElement>) => {
-    const next = event.relatedTarget as Node | null;
-    if (open && next && !event.currentTarget.contains(next)) close(false);
-  };
-
-  const goTo = (next: Date) => {
-    const delta = monthDiff(next, view);
-    if (!delta) return;
-    setDirection(Math.sign(delta));
-    setView(next);
-  };
-
-  const reveal = (range: DateRange) => {
-    const first = view,
-      last = addMonths(view, count - 1);
-    if (monthDiff(range.start, first) >= 0 && monthDiff(range.end, last) <= 0)
-      return;
-    goTo(viewFor(range, compact, range.end));
-  };
-
-  const pick = (date: Date) => {
-    setFocusKey(keyOf(date));
-    if (!anchor) {
-      setAnchor(date);
-      setHover(date);
-      return;
-    }
-    setDraft(ordered(anchor, date));
-    setAnchor(null);
-    setHover(null);
-  };
-
-  const choosePreset = (preset: DateRangePreset) => {
-    if (!today) return;
-    const range = preset.range(today);
-    setDraft(range);
-    setAnchor(null);
-    setHover(null);
-    setFocusKey(keyOf(range.start));
-    reveal(range);
-  };
-
-  const onDayKey = (
-    event: ReactKeyboardEvent<HTMLButtonElement>,
-    date: Date,
-  ) => {
-    const weekday = (date.getDay() - weekStartsOn + 7) % 7;
-    const moves: Record<string, () => Date> = {
-      ArrowLeft: () => addDays(date, -1),
-      ArrowRight: () => addDays(date, 1),
-      ArrowUp: () => addDays(date, -7),
-      ArrowDown: () => addDays(date, 7),
-      Home: () => addDays(date, -weekday),
-      End: () => addDays(date, 6 - weekday),
-      PageUp: () => shiftMonths(date, event.shiftKey ? -12 : -1),
-      PageDown: () => shiftMonths(date, event.shiftKey ? 12 : 1),
-    };
-    const move = moves[event.key];
-    if (!move) return;
-    event.preventDefault();
-    const next = clampDate(move(), minDate, maxDate);
-    setFocusKey(keyOf(next));
-    if (anchor) setHover(next);
-    pendingFocus.current = "day";
-    const first = view,
-      last = addMonths(view, count - 1);
-    if (monthDiff(next, first) < 0) goTo(monthStart(next));
-    else if (monthDiff(next, last) > 0)
-      goTo(addMonths(monthStart(next), -(count - 1)));
-  };
-
-  const onRailKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const keys = compact
-      ? ["ArrowLeft", "ArrowRight"]
-      : ["ArrowUp", "ArrowDown"];
-    if (!keys.includes(event.key)) return;
-    const buttons = Array.from(
-      event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-preset]"),
-    );
-    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    if (at < 0) return;
-    event.preventDefault();
-    buttons[
-      (at + (event.key === keys[1] ? 1 : -1) + buttons.length) % buttons.length
-    ]?.focus();
-  };
-
-  const tabbable = useMemo(() => {
-    const onScreen = (date: Date) =>
-      visible.some((month) => monthDiff(date, month) === 0);
-    if (focusKey && onScreen(fromKey(focusKey))) return focusKey;
-    if (shown && onScreen(shown.start)) return keyOf(shown.start);
-    return keyOf(visible[0]);
-  }, [focusKey, shown, visible]);
-
-  const gx = useMotionValue(0),
-    gy = useMotionValue(0),
-    gw = useMotionValue(0),
-    gh = useMotionValue(0),
-    go = useMotionValue(0);
-  useLayoutEffect(() => {
-    const rail = railRef.current;
-    const node =
-      activePreset < 0
-        ? null
-        : rail?.querySelector<HTMLElement>(`[data-preset="${activePreset}"]`);
-    if (!rail || !node) {
-      animate(go, 0, { duration: reduced ? 0 : 0.14 });
-      return;
-    }
-    const place = [
-      node.offsetLeft,
-      node.offsetTop,
-      node.offsetWidth,
-      node.offsetHeight,
-    ];
-    if (go.get() < 0.05 || reduced) {
-      gx.jump(place[0]);
-      gy.jump(place[1]);
-      gw.jump(place[2]);
-      gh.jump(place[3]);
-    } else {
-      animate(gx, place[0], GLIDE);
-      animate(gy, place[1], GLIDE);
-      animate(gw, place[2], GLIDE);
-      animate(gh, place[3], GLIDE);
-    }
-    animate(go, 1, { duration: reduced ? 0 : 0.16 });
-    if (
-      compact &&
-      (node.offsetLeft < rail.scrollLeft ||
-        node.offsetLeft + node.offsetWidth > rail.scrollLeft + rail.clientWidth)
-    ) {
-      rail.scrollTo({
-        left: node.offsetLeft - 12,
-        behavior: reduced ? "auto" : "smooth",
-      });
-    }
-  }, [activePreset, compact, go, gh, gw, gx, gy, open, reduced]);
-
-  const committedText = format(committed);
-  const shownText = shown ? format(shown) : "Sem datas";
-  const countText = shown ? `${days} ${days === 1 ? "dia" : "dias"}` : "";
-  const status = !open
-    ? ""
-    : anchor
-      ? `Início ${formatters.label.format(anchor)}. Escolha a data final.`
-      : shown
-        ? `${shownText}, ${countText}`
-        : "";
-  const layoutId = reduced ? undefined : `${uid}-value`;
-
-  const cellSize =
-    compact && panelWidth
-      ? Math.max(32, Math.min(42, Math.floor((panelWidth - 24) / 7)))
-      : WIDE_CELL;
-
-  const quiet = open
-    ? reduced
-      ? { opacity: 0 }
-      : { opacity: 0, filter: `blur(${blur.subtle}px)` }
-    : { opacity: 1, filter: "blur(0px)" };
-  const quietTransition = open
-    ? { duration: 0.12, ease: standardEase }
-    : { duration: 0.22, ease: enterEase, delay: reduced ? 0 : 0.1 };
+  React.useEffect(() => {
+    if (open) setDraft(value)
+  }, [open, value])
 
   return (
-    <motion.div
-      ref={rootRef}
-      className={[styles.root, className].filter(Boolean).join(" ")}
-      style={{ width: rootWidth }}
-      data-open={open || undefined}
-      onKeyDown={onRootKey}
-      onBlur={onRootBlur}
-    >
-      <button
-        ref={triggerRef}
-        type="button"
-        className={styles.trigger}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? `${uid}-panel` : undefined}
-        aria-label={`${label}: ${committedText}`}
-        disabled={!today}
-        inert={open || undefined}
-        onClick={openPanel}
-      >
-        <motion.span
-          className={styles.triggerIcon}
-          initial={false}
-          animate={quiet}
-          transition={quietTransition}
-        >
-          <CalendarDays size={16} strokeWidth={1.75} aria-hidden="true" />
-        </motion.span>
-        {open || !layoutId ? (
-          <motion.span
-            key="resting"
-            className={styles.value}
-            data-empty={!committed || undefined}
-            initial={false}
-            animate={open ? { opacity: 0 } : { opacity: 1 }}
-            transition={quietTransition}
-          >
-            <Rolling
-              text={committedText}
-              direction={committedDirection}
-              reduced={reduced}
-            />
-          </motion.span>
-        ) : (
-          <motion.span
-            key="shared"
-            layoutId={layoutId}
-            layout="position"
-            className={styles.value}
-            data-empty={!committed || undefined}
-            transition={SHRINK}
-          >
-            <Rolling
-              text={committedText}
-              direction={committedDirection}
-              reduced={reduced}
-            />
-          </motion.span>
-        )}
-        <motion.span
-          className={styles.chevron}
-          initial={false}
-          animate={quiet}
-          transition={quietTransition}
-        >
-          <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
-        </motion.span>
-      </button>
-
-      <motion.div
-        className={styles.surface}
-        style={{ width, height, borderRadius: radius, x }}
-      >
-        <AnimatePresence>
-          {open && today && (
-            <motion.div
-              key="panel"
-              ref={panelRef}
-              id={`${uid}-panel`}
-              className={styles.panel}
-              role="dialog"
-              aria-label={label}
-              data-compact={compact || undefined}
-              style={
-                {
-                  "--cell": `${cellSize}px`,
-                  width: compact && panelWidth ? panelWidth : undefined,
-                } as CSSProperties
-              }
-              exit={{ opacity: 1, transition: { duration: 0.14 } }}
-            >
-              <motion.div
-                className={styles.body}
-                variants={reduced ? faceFade : faceIn}
-                initial="hidden"
-                animate="shown"
-                exit="gone"
-              >
-                <div
-                  ref={railRef}
-                  className={styles.rail}
-                  role="group"
-                  aria-label="Atalhos"
-                  onKeyDown={onRailKey}
-                >
-                  <motion.span
-                    className={styles.railHighlight}
-                    style={{ x: gx, y: gy, width: gw, height: gh, opacity: go }}
-                    aria-hidden="true"
-                  />
-                  {presets.map((preset, index) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      className={styles.preset}
-                      data-preset={index}
-                      aria-pressed={index === activePreset}
-                      onClick={() => choosePreset(preset)}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div
-                  className={styles.calendars}
-                  onPointerLeave={() => {
-                    if (anchor) setHover(null);
-                  }}
-                >
-                  <button
-                    type="button"
-                    className={styles.navButton}
-                    data-side="prev"
-                    aria-label="Mês anterior"
-                    onClick={() => goTo(addMonths(view, -1))}
-                    disabled={Boolean(minDate && monthDiff(view, minDate) <= 0)}
-                  >
-                    <ChevronLeft
-                      size={16}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.navButton}
-                    data-side="next"
-                    aria-label="Próximo mês"
-                    onClick={() => goTo(addMonths(view, 1))}
-                    disabled={Boolean(
-                      maxDate &&
-                      monthDiff(addMonths(view, count - 1), maxDate) >= 0,
-                    )}
-                  >
-                    <ChevronRight
-                      size={16}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  <div className={styles.viewport}>
-                    <AnimatePresence
-                      initial={false}
-                      mode="popLayout"
-                      custom={direction}
-                    >
-                      <Months
-                        key={`${keyOf(view)}-${count}`}
-                        direction={direction}
-                        reduced={reduced}
-                      >
-                        {visible.map((month) => (
-                          <Month
-                            key={keyOf(month)}
-                            month={month}
-                            range={shown}
-                            tabbable={tabbable}
-                            today={today}
-                            minDate={minDate}
-                            maxDate={maxDate}
-                            weekStartsOn={weekStartsOn}
-                            reduced={reduced}
-                            formatters={formatters}
-                            idBase={uid}
-                            onPick={pick}
-                            onHover={(date) => {
-                              if (anchor) setHover(date);
-                            }}
-                            onKey={onDayKey}
-                            onFocusDay={(date) => setFocusKey(keyOf(date))}
-                          />
-                        ))}
-                      </Months>
-                    </AnimatePresence>
-                  </div>
-                </div>
-              </motion.div>
-
-              <div className={styles.footer}>
-                <div className={styles.summary}>
-                  <motion.span
-                    layoutId={layoutId}
-                    layout={layoutId ? "position" : undefined}
-                    className={styles.summaryValue}
-                    transition={GROW}
-                    variants={layoutId ? undefined : faceFade}
-                    initial={layoutId ? undefined : "hidden"}
-                    animate={layoutId ? undefined : "shown"}
-                    exit={layoutId ? undefined : "gone"}
-                  >
-                    <Rolling
-                      text={shownText}
-                      direction={shownDirection}
-                      reduced={reduced}
-                    />
-                  </motion.span>
-                  <motion.span
-                    className={styles.summaryCount}
-                    variants={reduced ? faceFade : faceIn}
-                    initial="hidden"
-                    animate="shown"
-                    exit="gone"
-                  >
-                    {countText && (
-                      <Rolling
-                        text={
-                          anchor && sameDay(anchor, hover)
-                            ? "Escolha a data final"
-                            : countText
-                        }
-                        direction={shownDirection}
-                        reduced={reduced}
-                      />
-                    )}
-                  </motion.span>
-                </div>
-                <motion.div
-                  className={styles.actions}
-                  variants={reduced ? faceFade : faceIn}
-                  initial="hidden"
-                  animate="shown"
-                  exit="gone"
-                >
-                  <button
-                    type="button"
-                    className={styles.ghost}
-                    onClick={() => close(true)}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.primary}
-                    onClick={apply}
-                    disabled={!shown}
-                  >
-                    Aplicar
-                  </button>
-                </motion.div>
-              </div>
-              <p className={styles.srOnly} aria-live="polite">
-                {status}
-              </p>
-            </motion.div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          aria-label={label}
+          data-empty={!value}
+          className={cn(
+            "min-w-[220px] justify-between text-left font-normal data-[empty=true]:text-muted-foreground",
+            className,
           )}
-        </AnimatePresence>
-      </motion.div>
-    </motion.div>
-  );
+        >
+          {value ? formatRange(value) : <span>{placeholder}</span>}
+          <ChevronDownIcon className="size-4 text-muted-foreground" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="z-[100] w-auto max-w-[calc(100vw-2rem)] p-0" align="end">
+        <div className="flex flex-col gap-3 p-3 md:flex-row">
+          <div className="flex flex-wrap gap-1 md:w-40 md:flex-col">
+            {PRESETS.map((preset) => (
+              <Button
+                key={preset.label}
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="justify-start"
+                onClick={() => setDraft(preset.range(today))}
+              >
+                {preset.label}
+              </Button>
+            ))}
+          </div>
+          <Calendar
+            mode="range"
+            numberOfMonths={2}
+            selected={toDayPickerRange(draft)}
+            defaultMonth={draft?.start ?? today}
+            locale={ptBR as React.ComponentProps<typeof Calendar>["locale"]}
+            weekStartsOn={1}
+            onSelect={(range) => setDraft(fromDayPickerRange(range))}
+          />
+        </div>
+        {exceedsLimit ? (
+          <p className="px-3 pb-2 text-sm text-destructive">
+            O intervalo não pode ser maior que 366 dias.
+          </p>
+        ) : null}
+        <div className="flex justify-end gap-2 border-t p-3">
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            disabled={!draft || exceedsLimit}
+            onClick={() => {
+              if (!draft || exceedsLimit) return
+              onChange?.(draft)
+              setOpen(false)
+            }}
+          >
+            Aplicar
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
 }
-
-export default DateRangePicker;

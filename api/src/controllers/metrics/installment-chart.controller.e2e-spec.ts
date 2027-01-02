@@ -81,6 +81,7 @@ describe("Installment chart (e2e)", () => {
     expect(response.body.years).toContain(year);
     expect(response.body.months).toHaveLength(12);
     expect(response.body.months[0]).toMatchObject({
+      year,
       month: 1,
       periodo: "Janeiro",
       total: 333.33,
@@ -141,6 +142,37 @@ describe("Installment chart (e2e)", () => {
       .query({ year: "abc" })
       .set("Authorization", `Bearer ${accessToken}`)
       .expect(400);
+
+    await request(app.getHttpServer())
+      .post("/transactions")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({
+        description: "Curso",
+        amount: 90,
+        date: iso(year, 2, 3),
+        type: "EXPENSE",
+        expenseKind: "INSTALLMENT",
+        installmentStartsAt: iso(year, 2, 3),
+        installmentEndsAt: iso(year, 2, 3),
+      })
+      .expect(201);
+
+    const ranged = await request(app.getHttpServer())
+      .get("/metrics/installments-chart")
+      .query({
+        dateFrom: `${year}-02-10`,
+        dateTo: `${year}-02-20`,
+      })
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(200);
+
+    expect(ranged.body.months).toHaveLength(1);
+    expect(ranged.body.months[0]).toMatchObject({
+      year,
+      month: 2,
+      total: 623.33,
+      count: 3,
+    });
   });
 
   test("[GET] /metrics/installments-chart returns 401 without token", async () => {

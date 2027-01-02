@@ -33,6 +33,9 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+const DAY_BAR_MIN_WIDTH = 36
+const SCROLL_POINT_THRESHOLD = 12
+
 const rangeCopy: Record<MetricsChartRange, { label: string; description: string }> = {
   DAY: {
     label: "Dia",
@@ -48,6 +51,16 @@ const rangeCopy: Record<MetricsChartRange, { label: string; description: string 
   },
 }
 
+function chartDescription(
+  range: MetricsChartRange,
+  dates: DashboardDateFilter,
+) {
+  if (range === "DAY" && (dates.dateFrom || dates.dateTo)) {
+    return "Todos os dias do período selecionado"
+  }
+  return rangeCopy[range].description
+}
+
 export function VariableExpensesChart({
   dates = {},
 }: {
@@ -57,13 +70,17 @@ export function VariableExpensesChart({
   const { data, isLoading, isError } = useMetricsChart(range, dates)
   const points = data?.transactions ?? []
   const total = points.reduce((sum, point) => sum + Number(point.total), 0)
+  const shouldScrollChart = points.length > SCROLL_POINT_THRESHOLD
+  const chartWidth = shouldScrollChart
+    ? points.length * DAY_BAR_MIN_WIDTH
+    : undefined
 
   return (
     <Card className="h-full">
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="space-y-1.5">
           <CardTitle className="text-lg">Despesas variáveis</CardTitle>
-          <CardDescription>{rangeCopy[range].description}</CardDescription>
+          <CardDescription>{chartDescription(range, dates)}</CardDescription>
         </div>
         <Select
           value={range}
@@ -91,26 +108,32 @@ export function VariableExpensesChart({
             Nenhuma despesa variável neste período.
           </p>
         ) : (
-          <ChartContainer config={chartConfig} className="aspect-auto h-[280px] w-full">
-            <BarChart accessibilityLayer data={points}>
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="periodo"
-                tickLine={false}
-                tickMargin={10}
-                axisLine={false}
-                interval={0}
-                angle={range === "MONTH" ? -40 : 0}
-                textAnchor={range === "MONTH" ? "end" : "middle"}
-                height={range === "MONTH" ? 56 : 30}
-              />
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent formatter={formatCurrency} />}
-              />
-              <Bar dataKey="total" fill="var(--color-total)" radius={8} maxBarSize={56} />
-            </BarChart>
-          </ChartContainer>
+          <div className={shouldScrollChart ? "overflow-x-auto" : undefined}>
+            <ChartContainer
+              config={chartConfig}
+              className="aspect-auto h-[280px] w-full"
+              style={chartWidth ? { minWidth: chartWidth } : undefined}
+            >
+              <BarChart accessibilityLayer data={points}>
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="periodo"
+                  tickLine={false}
+                  tickMargin={10}
+                  axisLine={false}
+                  interval={0}
+                  angle={range === "MONTH" ? -40 : 0}
+                  textAnchor={range === "MONTH" ? "end" : "middle"}
+                  height={range === "MONTH" ? 56 : 30}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent formatter={formatCurrency} />}
+                />
+                <Bar dataKey="total" fill="var(--color-total)" radius={8} maxBarSize={56} />
+              </BarChart>
+            </ChartContainer>
+          </div>
         )}
       </CardContent>
       <CardFooter className="flex-col items-start gap-2 text-sm">

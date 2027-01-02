@@ -38,6 +38,7 @@ export type InstallmentChartItem = {
 }
 
 export type InstallmentChartMonth = {
+  year: number
   month: number
   periodo: string
   total: number
@@ -176,6 +177,7 @@ function buildInstallmentChartMonth(
   )
 
   return {
+    year,
     month,
     periodo: INSTALLMENT_CHART_MONTHS[month - 1],
     total: roundMoney(

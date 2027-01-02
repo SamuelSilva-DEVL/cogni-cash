@@ -163,6 +163,7 @@ export interface InstallmentChartItem {
 }
 
 export interface InstallmentChartMonth {
+  year: number
   month: number
   periodo: string
   total: number

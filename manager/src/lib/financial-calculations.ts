@@ -6,12 +6,15 @@ function currentYearMonth(now = new Date()) {
   return { year: now.getFullYear(), month: now.getMonth() + 1 }
 }
 
-export function getCategoryExpenses(expenses: Expense[]): CategoryExpense[] {
-  const { year, month } = currentYearMonth()
+function categoryContribution(expense: Expense) {
+  if (expense.type === "parcelado") return expense.installmentAmount ?? 0
+  return expense.value
+}
 
+export function getCategoryExpenses(expenses: Expense[]): CategoryExpense[] {
   const categoryTotals = expenses.reduce(
     (acc, expense) => {
-      const contribution = expenseContributionForMonth(expense, year, month)
+      const contribution = categoryContribution(expense)
       if (contribution <= 0) return acc
       acc[expense.category] = (acc[expense.category] || 0) + contribution
       return acc

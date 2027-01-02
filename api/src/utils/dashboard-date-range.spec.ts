@@ -20,6 +20,19 @@ describe("dashboard date range", () => {
     expect(range.periodEnd.toISOString()).toBe("2026-11-21T02:59:59.999Z")
   })
 
+  test("rejects ranges longer than 366 days", () => {
+    expect(() => resolveDashboardDateRange("2025-01-01", "2026-01-02")).toThrow(
+      "O intervalo não pode ser maior que 366 dias",
+    )
+  })
+
+  test("accepts a 366-day range", () => {
+    const range = resolveDashboardDateRange("2024-01-01", "2024-12-31")
+
+    expect(range.from).toEqual({ year: 2024, month: 1, day: 1 })
+    expect(range.through).toEqual({ year: 2024, month: 12, day: 31 })
+  })
+
   test("previous equivalent range keeps the same duration", () => {
     const range = resolveDashboardDateRange("2026-11-10", "2026-11-20")
     const previous = previousEquivalentRange(range)

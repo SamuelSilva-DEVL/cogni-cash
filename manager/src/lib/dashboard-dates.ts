@@ -38,10 +38,42 @@ export function dashboardTransactionDates(
   return currentMonthDateRange()
 }
 
+function monthKey(iso?: string) {
+  return iso?.slice(0, 7)
+}
+
 export function dashboardHealthPeriod(
   dates: DashboardDateFilter,
 ): string | undefined {
-  const iso = dates.dateTo || dates.dateFrom
-  if (!iso) return undefined
-  return iso.slice(0, 7)
+  if (!dates.dateFrom && !dates.dateTo) return undefined
+
+  const fromMonth = monthKey(dates.dateFrom ?? dates.dateTo)
+  const toMonth = monthKey(dates.dateTo ?? dates.dateFrom)
+  if (fromMonth && fromMonth === toMonth) return fromMonth
+  return undefined
+}
+
+export function dashboardHealthSpansMonths(dates: DashboardDateFilter) {
+  if (!dates.dateFrom && !dates.dateTo) return false
+
+  const fromMonth = monthKey(dates.dateFrom ?? dates.dateTo)
+  const toMonth = monthKey(dates.dateTo ?? dates.dateFrom)
+  return Boolean(fromMonth && toMonth && fromMonth !== toMonth)
+}
+
+export const MAX_DASHBOARD_RANGE_DAYS = 366
+
+export function dashboardRangeExceedsLimit(range: DateRange) {
+  const start = Date.UTC(
+    range.start.getFullYear(),
+    range.start.getMonth(),
+    range.start.getDate(),
+  )
+  const end = Date.UTC(
+    range.end.getFullYear(),
+    range.end.getMonth(),
+    range.end.getDate(),
+  )
+  const spanDays = Math.round((end - start) / 86_400_000) + 1
+  return spanDays > MAX_DASHBOARD_RANGE_DAYS
 }

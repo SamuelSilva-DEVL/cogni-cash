@@ -98,6 +98,12 @@ describe("Monthly summary (e2e)", () => {
       .query({ dateFrom: "2026-13-01" })
       .set("Authorization", `Bearer ${accessToken}`)
       .expect(400)
+
+    await request(app.getHttpServer())
+      .get("/metrics/monthly-summary")
+      .query({ dateFrom: "2025-01-01", dateTo: "2026-01-02" })
+      .set("Authorization", `Bearer ${accessToken}`)
+      .expect(400)
   })
 
   test("[GET] /metrics/monthly-summary returns 401 without token", async () => {

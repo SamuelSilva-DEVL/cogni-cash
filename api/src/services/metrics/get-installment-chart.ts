@@ -38,10 +38,10 @@ export class GetInstallmentChartService {
     await this.recurring.ensureUpTo(accountId, ensureYear, ensureMonth);
 
     const yearStart = range
-      ? range.periodStart
+      ? getMonthDateRange(range.from.month, range.from.year).periodStart
       : getMonthDateRange(1, selectedYear).periodStart;
     const yearEnd = range
-      ? range.periodEnd
+      ? getMonthDateRange(range.through.month, range.through.year).periodEnd
       : getMonthDateRange(12, selectedYear).periodEnd;
 
     const transactions = await this.prisma.transaction.findMany({
